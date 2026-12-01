@@ -122,4 +122,13 @@ export const mbtiRecords: MbtiRecord[] = [
     J: 81,
     A: 96,
   },
+  {
+    date: '2026-12-01',
+    label: '2026.12.1',
+    E: 48,
+    N: 82,
+    T: 52,
+    J: 81,
+    A: 85,
+  },
 ]
