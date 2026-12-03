@@ -12,6 +12,36 @@ summary: ''
 
 ## 技术
 
+### [网络正在失去个性](https://ishadeed.com/article/web-personality/)
+
+这篇文章指出，2026 年前后的网页设计正变得越来越难以区分，AI 生成的一次性设计看似新颖，实则是对海量模板与现有网站的复制，缺乏品牌个性。作者通过咖啡习惯的比喻、AI 生成落地页的实例、一次性 AI 设计的典型特征，以及网页设计史（早期网页、Bootstrap 时代、Tailwind 与 shadcn 时代）的回顾，说明同质化的成因，并提出回归“内容优先、从草图开始、围绕品牌思考”的做法来找回个性。
+
+- ☕ **核心比喻**：每个人喝咖啡的方式反映其文化与生活经历，人的设计品味会随人生变化，这正是作品“有人味”的来源；AI 没有灵魂与生活，输出更趋同质化。
+- 🤖 **AI 设计的误区**：人们以为 AI 生成的设计独一无二，其实只是 AI 已知内容的又一份拷贝；网站设计应体现品牌与价值观，而不是体现生成它的 LLM。
+- 🎯 **设计对象之问**：作者反问“谁会看和使用你的设计，是人还是智能体？”若为人设计，就不该满足于 AI 第一版输出就直接收工。
+- 🔍 **一次性 AI 设计的典型标志**：英雄区滥用眉标与胶囊标签（常带 🚀 表情）、渐变标题文字、渐变光斑（尤其动画版）、标题模糊动画、堆砌“No… No”式副文案、被裁切的阴影、下拉菜单固定贴右等。
+- 🕰️ **网页设计史回顾**：早期网页因网速慢、屏幕小而呈链接列表；2000 年代初 Apple 带头使用首屏特色图，各站开始有目标地展示重点，且风格各异、各有性格。
+- 🧱 **Bootstrap 时代（2010–2020）**：统一组件与默认主题、ThemeForest 低价模板盛行，导致大量网站雷同；2015 年 Owen Williams 已批评网页设计变成“大英雄区＋行动号召＋功能块＋全宽色块＋行动号召”的可预测公式。
+- 🎨 **Tailwind 与 shadcn 时代（2021 至今）**：默认样式与可导入区块降低了差异化门槛，Linear 风格被广泛模仿；2025–2026 年 AI 模型能生成“乍看够好”的通用界面，而它学习的正是同样的模板、组件库、SaaS 站点拷贝与转化最佳实践。
+- 🧩 **同质化的根源**：AI 训练素材集中于模板与 UI 套件、组件库（Tailwind UI、shadcn）、SaaS 网站复制品和转化最佳实践，结果自然趋同。
+- ✍️ **找回个性的方法**：不要从“看起来已完成”的设计起步，那会限制创作过程；先做只含内容的线框或草图，坚持内容优先，尽量自己撰写文案，再进入品牌与创意阶段，围绕“品牌若是角色会是什么样”等问题展开思考。
+- ⚠️ **信息限制**：原文在“品牌”部分（咖啡店气质等问题）处中断，后续建议内容未完整给出；文中图片与交互示例的具体内容无法从文本中获知。
+
+### [Patrick - CSS mixins 之美](https://patrickbrosset.com/articles/2026-11-25-the-beauty-of-css-mixins/)
+
+2026 年 11 月 25 日文章介绍实验性 CSS mixins：通过 `@mixin` 和 `@apply` 定义并复用整组声明，支持参数、条件规则、`@contents` 调用方内容和 `@private` 私有变量。微软团队正在 Chromium 中实现并准备发布，但目前仅能在开启 Experimental Web Platform features 的 Chromium 中试用。文章还用 Mixin Zen Garden 展示白牌主题定制，并指出嵌套选择器可能重新暴露 HTML 等限制。
+
+- 🚀 **实验进展**：微软团队在 Chromium 开源项目中实现 CSS mixins，已覆盖大量工作并准备在 Chromium 系浏览器发布；当前仍是实验特性，需在 `about://flags` 启用 Experimental Web Platform features。
+- 🧩 **核心机制**：用 `@mixin` 定义、用 `@apply` 使用，名称以两个连字符开头，类似自定义属性；mixin 可包含任意数量声明和嵌套规则，应用时如同直接写在元素样式块中。
+- 🎯 **参数与默认值**：mixin 可带可选类型和默认值，例如 `@mixin --button(--bg <color>: royalblue, --fg <color>: white)`；调用时可使用默认值或传入参数覆盖，示例还通过 `&:hover` 和 `color-mix()` 自动处理悬停态；传入参数多于形参时 `@apply` 不生效。
+- 🔄 **条件与内容注入**：mixin 可包含 `@media`、`@supports`、`@container` 等条件规则；`@contents` 标记调用方传入 CSS 块的插入位置，并支持 `@contents { background: white; }` 作为无块调用时的回退，但传入空块 `@apply --card {}` 时不应用回退。
+- 📱 **命名断点**：条件 mixin 配合 `@contents` 可实现命名断点，例如 `--mobile` 对应 `width < 40rem`、`--tablet` 对应 `40rem <= width < 64rem`、`--desktop` 对应 `width >= 64rem`，在一处定义并复用响应式规则。
+- 🔑 **私有变量**：mixin 可在 `@private` 块中声明仅内部可见的变量，应用该 mixin 的元素无法访问；示例 `--gradient-text` 用私有 `--angle: 90deg` 构造渐变文字。
+- 🎨 **主题定制实验**：白牌站点可在页面、页眉、侧栏等逻辑位置应用未定义的 mixin，客户再用 `@mixin` 定义对应实现；这样站点控制 HTML，客户通过逻辑入口定制声明、伪元素、媒体查询和动画。演示 Mixin Zen Garden 提供 Midnight、Paper、Brutalist、Newspaper、Sunset、Terminal 六套设计。
+- 🧠 **实践心得**：未定义的 mixin 不产生效果，设计无需定义每个 mixin；每个逻辑区域一个 mixin 已足够，同一 mixin 可放颜色、间距、排版和装饰；命名应按角色如 `--sidebar-heading`，而非外观或当前结构。
+- ⚠️ **限制与风险**：mixins 仍为实验性且仅在 Chromium 开启 flag 后可用；自定义设计可在 mixin 内写嵌套选择器触达 HTML，例如 `@mixin --masthead { & h2 { ... }}`，会把标记结构变成 API 契约；若成为真实定制机制，可校验设计只使用允许的选择器。
+- 🔮 **后续方向**：作者计划继续探索命名断点的更多用法、跨 shadow DOM 边界的 mixin（文档级 mixin 在 sha
+
 ### [2027 年及以后的技术预测 | All Things Distributed](https://www.allthingsdistributed.com/2026/11/tech-predictions-for-2027-and-beyond.html)
 
 Werner Vogels 在《Tech predictions for 2027 and beyond》中提出五项预测：生物计算回归、每个系统自主防御、主权成为非功能需求、科学家与智能体协作发现新疗法、以及可读心的非侵入式脑机接口；核心变化是把生物学、智能体和安全/主权能力嵌入系统设计与运营，既指向更低能耗和更强能力，也要求组织从一开始就应对攻击、监管与地缘风险。
@@ -28,6 +58,19 @@ Werner Vogels 在《Tech predictions for 2027 and beyond》中提出五项预测
 ## 工具
 
 ## 更新
+
+### [Vite 8.4 发布了！| Vite](https://vite.dev/blog/announcing-vite8-4)
+
+Vite 8.4 于 2026 年 11 月 26 日发布，重点强化开发服务器的文件访问安全：在原有基于块列表的 server.fs 检查之外新增基于允许列表的严格模式，同时带来动态导入重试、CSS url() 中的子路径导入、重复 CLI 进程检测、Wasm 源阶段导入等改进，并首次提供高度实验性的 SSR 打包开发模式。
+
+- 🛡️ **允许列表文件检查**：server.fs 原有的块列表方案需逐一列出敏感文件，且需不断修补文件系统与 HTTP 解析导致的绕过；8.4 引入更严格的允许列表检查。新增 server.fs.strict: 'extended'，将检查扩展到插件加载的模块，并让 Vite 登记通过 import 及 CSS url() 等方式引用的模块。
+- ⚙️ **严格模式启用方式**：将 server.fs.strict: 'extended' 与 server.fs.allow: [] 组合，即可启用允许列表方案：仅允许入口点及其传递引用的文件被访问。Vite 计划在下一个大版本中默认切换到该方案。
+- 🔧 **插件安全模块登记**：若插件生成的模块通过 import 之外的方式引用资源，可调用 this.environment.addSafeModule 登记，用户无需手动把被引用模块加入 server.fs.allow。
+- 🔄 **动态导入重新获取**：HTML 规范于今年 7 月更新，允许浏览器对失败的动态导入模块请求进行重试，Chrome 156+、Firefox 155+、Safari Technology Preview 252 已实现。Vite 8.4 改进 preload helper，使动态 chunk 对应的 CSS 在动态导入重新执行时一并重新获取。
+- 🧩 **CSS url() 子路径导入**：Vite 此前已支持 subpath imports，但 CSS url() 因与 hash URL 冲突而不支持；现在 Vite 先尝试按子路径导入解析，失败则回退为原始 hash URL。官方建议优先使用子路径导入而非 resolve.alias 或 tsconfig paths，因为 Node.js 与 TypeScript 均支持。
+- ⚠️ **重复 CLI 进程检测**：当同一项目已有开发服务器运行且选项相近时，Vite 会报错退出，提示已在 http://localhost:5173/ 发现另一个进程及其 PID，可通过 --bypass-lock 跳过该检查。
+- 📦 **Wasm 源阶段导入**：支持以源阶段导入 Wasm 文件并直接获得 WebAssembly.Module 值，再传给 WebAssembly.instantiate。TypeScript 7.1 将支持该语法（目前处于 beta）；其稳定后，Vite 将建议用它取代 Vite 专有的 .wasm?init 特性。
+- 🧪 **SSR 打包开发模式**：提供高度实验性的 SSR bundled dev mode 支持，作为面向元框架的打包开发模式基础，后续仍将持续完善。
 
 ## 设计
 
