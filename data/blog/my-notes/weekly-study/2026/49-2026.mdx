@@ -78,7 +78,82 @@ Werner Vogels 在《Tech predictions for 2027 and beyond》中提出五项预测
 
 ## 工具
 
+### [Taste — 智能体的设计 DNA](https://www.tastelab.xyz/)
+
+/taste 是一个面向 AI agent 的设计上下文提取技能，可把任意 URL 逆向分析成 Design Map 与 Taste DNA，并输出 Markdown 与 JSON 文件，让 Cursor、Claude Code 等工具在后续构建中复用目标网站的设计品味。
+
+- 🎯 **核心定位**：把任意 URL 转成完整设计上下文，包含 Design Map、Taste DNA 以及每项设计选择背后的推理，面向 AI agent 和多种代码/设计工具。
+- 🧩 **四步流水线**：流程分为 Extract measurements、Detect patterns、Infer taste、Observe output 四步，由四个角色依次以更严格视角读取同一页面，最终生成可供 AI 工具构建的文件。
+- 📊 **测量与规则**：第一步覆盖 20 个测量类别，所有颜色、字重、间距、圆角和阴影值都以精确 px、hex 或比例标注，不做近似；第二步提取 5–8 条系统级规则，每条包含 Evidence 和 Design Goal。
+- 🧠 **Taste DNA**：第三步推导 4 条品味原则，每条包含 Trigger、Decision、Reason、Evidence、Trade-off，并至少包含一条 Restraint 原则；第四步通过 anti-slop grep 和 JSON 校验执行质量门禁。
+- 📦 **输出结构**：每次运行写入 `{domain}.md` 和 `{domain}.json`，Part 1 为 Design Map 的完整 token 集，Part 2 为解释 4 项设计决策及其取舍的 Taste DNA。
+- 🔗 **工具集成**：额外生成适配工具的文件或指令，覆盖 Cursor 的 `.cursor/rules/{domain}-taste.mdc`、Windsurf、Claude Code 的 `CLAUDE.md`、GitHub Copilot、Bolt、Antigravity、v0、Figma Make 和 Lovable。
+- 🛠️ **安装运行**：在 Claude Code 或 Gemini CLI 中将仓库克隆到对应 skills 目录，安装 Playwright MCP 并下载约 100MB Chromium，重启后执行 `/taste https://linear.app`；安装使用 `--isolated` 参数。
+
+### [Canvas UI：Creative Canvas、WebGL 和 WebGPU 组件库](https://canvasui.dev/)
+
+Canvas UI 正式推出开源 HTML-in-Canvas 组件库，提供 40 个持续增加的创意组件，并以 WebGL 与 WebGPU 双渲染器、React/Vue/Svelte/Solid/Preact/Vanilla JS 多框架实现和 shadcn CLI 源码复制方式交付，试图降低将 GPU 驱动的动态 DOM 效果接入现有网站的门槛。
+
+- 🚀 **正式发布**：Canvas UI 提供 40 个组件且数量仍在增加，100% 开源并宣称免费永久使用；覆盖 React、Vue、Svelte、Solid、Preact 和 Vanilla JS，各框架保持同一套 props。
+- 🧩 **双渲染器**：每个效果同时提供 WebGL 和 WebGPU 版本，功能通过 vgpu 在 GPU 上渲染，并让动画运行在 React 渲染周期之外。
+- 📦 **源码安装**：通过 `npx shadcn@latest add @canvas-ui/particle-reveal-react` 等 shadcn CLI 命令把完整源码拉入项目，无需安装包或锁定版本，代码从第一天起归开发者所有。
+- 🔄 **多框架同构**：同一引擎、同一组选项提供 React、Solid、Preact、Vue、Svelte 及无依赖 Vanilla TypeScript 六种版本，WebGL 与 WebGPU 构建均覆盖这六种实现。
+- 🔗 **智能体接入**：组件注册表遵循 shadcn 协议，配置 shadcn MCP server 后，助手可浏览库、阅读文档并通过单条提示安装组件。
+- 🛡️ **许可限制**：采用 MIT + Commons Clause：可在个人或商业应用和网站中免费使用，但不得单独、打包或移植后转售、再分发组件本身。
+- 🌐 **浏览器支持**：依赖 html-in-canvas API 的实时 HTML 绘制组件需要 Chrome 157 及以上；其他浏览器降级为普通 HTML，Blaze、Liquid、Laser、Clouds、Bubble、Droplets、Glass、Magnify、Grid、Ripple 等效果仍可作为纯 GPU 叠加层运行。WebGL 版本支持所有现代浏览器，WebGPU 版本需要 Chrome、Edge、Safari 26 或 Firefox 141，其他环境显示原始内容。
+- ⚡ **性能策略**：组件仅在挂载时初始化，离屏暂停，卸载时完整清理，并尊重 reduced-motion 偏好，以减少对站点性能的影响。
+- 🔄 **更新方式**：由于代码被复制进仓库，组件不会被动更新；需要新版时可重新运行安装命令，也可保留现有副本自行修改演进。
+
+### [OpenSRE：面向 CI/CD 可靠性的开源智能体](https://github.com/Tracer-Cloud/opensre)
+
+OpenSRE 是文档介绍的开源、可自托管的 CLI 智能体，用来补上 CI 失败后“为什么失败、如何修复”的调查环节：读取失败运行、追踪原因，并把修复推送到 PR 供人工审查。它面向 CI/CD 可靠性，也可用于生产事故排查；当前处于公开 Alpha 阶段，功能和接口仍在演进。
+
+- 🧭 **核心定位**：开源 CI/CD 可靠性智能体，强调在自有基础设施上运行，并支持使用自己的模型。
+- 🚨 **要解决的问题**：CI 变红通常只说明“失败了”，不说明原因和修复方式；反复重跑会让不稳定检查堆积、主分支长期变红，真正调查被拖延。
+- 🤖 **工作方式**：失败发生后自动收集失败检查、CI 日志、近期提交与部署，以及相关日志、指标和追踪；在工具调用循环中验证假设，区分 CI 引起的失败和代码引起的失败。
+- ✅ **修复与输出**：给出带证据链接的回答；将修复推送到 PR 分支供审查，或建议后续步骤并可选执行修复动作；还可把摘要发到 Slack、PagerDuty 或 Telegram。
+- 🧪 **测试思路**：文档称其参照 SWE-bench 的思路，通过云端端到端场景测试，并用语义化测试目录区分 e2e/单元测试、本地/云端边界。
+- 🚧 **项目状态**：公开 Alpha，核心工作流可用于早期探索，但尚未完全稳定；API 和集成可能变化。
+- ⚡ **快速开始**：需要终端中的代码项目，推荐准备 Git 仓库；macOS/Linux 使用安装脚本，Windows 使用 PowerShell 脚本，随后运行 `opensre`。安装器从 main 获取最新构建，无需 sudo。
+- 💬 **使用方式**：无子命令时进入交互式 REPL，需有效账户和 TTY；支持 `/help`、`/status`、`/cost`、`/sessions` 等命令。也可用 `opensre ask "..."` 进行无头 CLI 调用，或通过 Python API 在进程内驱动智能体。首次启动会激活托管模型。
+- ☁️ **部署选项**：OpenSRE Cloud 托管网关；基于 AMI + systemd 的网关，仅用于 Telegram 且不使用 Docker；以及 Railway/ECS/Vercel 等自托管容器方式，需选择 `MODE`、设置 `LLM_PROVIDER` 和 API key，只有网关需要共享 Postgres 状态时才使用 `DATABASE_URL`。
+- 🔌 **集成范围**：文档宣称可连接 60+ 工具与服务，覆盖 LLM 提供商、可观测性、基础设施、数据库、数据平台、开发工具、事故管理、通信和部署平台，并支持 MCP。
+- 🔐 **安全与遥测**：强调结构化、可审计的 LLM 提示词，默认本地处理对话记录，不静默批量导出原始日志；第一方产品分析和 Sentry 错误上报可选择退出，设置 `OPENSRE_NO_TELEMETRY=1` 可快速禁用。
+- 📄 **许可证**：Apache 2.0。
+
+### [flatted](https://github.com/WebReflection/flatted)
+
+flatted 是 CircularJSON 作者推出的超轻量、快速的循环 JSON 解析器，主要用于处理 JSON 可表达数据中的循环引用。它提供 `parse`、`stringify` 以及 `toJSON`、`fromJSON` 辅助方法，并有 PHP、Python、Go、Rust 版本。使用时必须成对调用 flatted 的序列化与反序列化，不能与原生 JSON API 混用，且仅支持 JSON 兼容数据。
+
+- 🪶 **轻量与定位**：标称约 0.5K，强调快速，专门处理循环 JSON；由 CircularJSON 作者开发。
+- 🌍 **多语言版本**：除 JavaScript 外，还提供 PHP、Python、Go、Rust 版本。
+- ℹ️ **仅支持 JSON 值**：如果需要 JSON 之外的复杂类型或递归方案，文档建议参考 Structured Clone polyfill。
+- 📦 **安装与引入**：可通过 `npm i flatted` 安装，也可通过 CDN 或普通模块使用；ESM 与 CJS 均可导入 `parse`、`stringify`、`toJSON`、`fromJSON`。
+- 🔄 **循环引用示例**：对包含自引用的数组调用 `stringify(a)`，输出为 `[["1","0"],{"a":"0"}]`。
+- 🧰 **`toJSON` / `fromJSON`**：用于让对象隐式经过 JSON 序列化；示例中的 `RecursiveMap` 借助这两个方法保留循环引用。
+- ⚠️ **不要混用 API**：不应使用 `JSON.parse(Flatted.stringify(data))`，也不应使用 `Flatted.parse(JSON.stringify(data))`；只有 `Flatted.parse(Flatted.stringify(data))` 才能保证数据完整性。
+- 🚫 **兼容边界**：仅序列化和反序列化 JSON 兼容数据；socket、内部类等不符合 JSON 标准的数据不能按预期处理。
+- 🧩 **V1 API 对齐**：`.parse(string, reviver)` 增加 `reviver`；`.stringify(object, replacer, space)` 增加 `replacer` 和 `space`，与 JSON 签名对齐。
+- ✅ **环境兼容性**：所有支持 `Map`、`Set`、`Object.keys` 和 `Array.prototype.reduce` 的 ECMAScript 引擎均可工作，即使这些能力由 polyfill 提供。
+- ⚙️ **工作原理**：序列化时将对象（包括数组）和字符串扁平化，并替换为唯一索引；索引以字符串表示，以避免与数字冲突。解析时再通过扁平集合还原索引。
+- 🧪 **逻辑示例**：带循环引用的 `[{one: 1}, {two: '2'}]` 会被输出为 `[["1","2"],{"one":1,"a":"0"},{"two":"3"},"2"]`。
+
 ## 更新
+
+### [在找 Express 的替代方案？NestJS 现在可以脱离 Express 运行了 - DEV Community](https://dev.to/nestjs/looking-for-an-express-alternative-nestjs-can-now-run-without-express-4533)
+
+NestJS 从 12.3 起提供可选的 NodeAdapter，让应用直接运行在 Node.js 的 `node:http` 上而不再依赖 Express；它在基准测试中比 Express 约快 41%–50%，接近 Fastify，同时保留多数 Express 中间件兼容性，并计划在 Nest 13 中将其设为默认。文章还说明了启用方式、测试与生产配置、迁移路径，以及会静默变化的行为。
+
+- 🚀 **可选适配器**：自 Nest 12.3 起安装 `@nestjs/platform-node` 并在 `main.ts` 向 `NestFactory.create()` 传入 `new NodeAdapter()` 即可启用；`nest new` 仍默认 Express，Nest 13 将把 NodeAdapter 设为默认。
+- 🧩 **运行机制**：NodeAdapter 直接运行在 `node:http` 上，内置 body parser 和路由匹配，请求/响应对象在 Node 的 `IncomingMessage`/`ServerResponse` 上扩展 `req.get()`、`res.status()`、`res.json()`、`res.sendFile()` 等 Express 风格 helper；`NestNodeApplication` 提供 `useBodyParser()`、`useStaticAssets()`、`setViewEngine()` 和 `inject()`。
+- ✅ **兼容范围**：Express 风格 `(req,res,next)` 中间件栈可继续使用，helmet、compression、cookie-parser、express-session、express-rate-limit、morgan 及 @nestjs/passport 等兼容；文件上传仍使用从 `@nestjs/platform-node` 导入的 Multer 拦截器。
+- ⚡ **性能基准**：`GET /` 基准中 Nest on Node 为 55.6k req/s，Fastify 57.1k、Express 37.0k；带路由参数和 JSON body 时约为 51.0k/42.4k，比 Express 高 41%–50%，落后 Fastify 约 3%–6%，并快于 Nest on Fastify。
+- ⚠️ **缺失与差异**：路由按具体性匹配且区分大小写；返回字符串为 `text/plain`；无自动 ETag/304（`res.sendFile()` 和静态资源除外）；含 `__proto__` 或 `constructor.prototype` 的 JSON 返回 400；路由参数默认上限 100 字符，可用 `maxParamLength` 调整；不支持 `res.render()`、`res.download()`、`res.format()`、`req.accepts()`、`req.subdomains` 及用 `app.use()` 挂载整个 Express 应用。
+- 🧪 **测试方式**：端到端测试同样要传入 `new NodeAdapter()`，否则测试模块会创建 Express 应用；`app.inject()` 可在不监听端口时发送请求，`overrideProvider()` 可替换 provider，单元测试可直接 `new OrdersService(fakeRepository, fakeMailer)`。
+- 🛠️ **迁移路径**：可让 Nest 与现有 Express 应用同端口运行：用 `ExpressAdapter(createLegacyApp())` 挂载旧应用，Express 路由和中间件优先，Nest 接管其余路由；要求旧应用使用 Express 5 并移除 catch-all 404，逐条迁移后切换到 `NodeAdapter`，旧应用挂载期间 Nest 仍需 ExpressAdapter。小应用可先用黑盒 HTTP 测试固定行为，再让编码代理一次性迁移。
+- ⚙️ **生产配置**：生产需按代理配置 `trustProxy`，将 `server.keepAliveTimeout` 设为高于负载均衡空闲超时（如 72 秒）以避免 502；JSON body 默认 100kb，可用 `app.useBodyParser('json',{limit:'10mb'})` 提高，超出返回 413；静态/SPA 用 `useStaticAssets()` 和 @nestjs/serve-static 12.1.1+，GraphQL 用 @nestjs/apollo 14.1.1+，并调用 `app.enableShutdownHooks()`。
+- 🎯 **默认安全**：Nest 提供控制器、模块、守卫、管道和异常过滤器等统一结构；`@nestjs/authentication` 使路由默认要求登录（除非 `@Public()`），`@nestjs/authorization` 的 `@Can()` 对未声明检查的路由默认拒绝，Standard Schema 参数校验在 handler 前返回 400，服务通过 DI 注入并可在测试中替换；官方还提供 config、数据库、队列、邮件、限流、OpenAPI、WebSocket、GraphQL、MCP 等第一方包。
+- 🔍 **静默变化**：迁移时注意：`POST` 默认返回 201 而非 `res.json()` 的 200，可用 `@HttpCode(200)`；错误默认形状为 `{statusCode,message,error}`，可注册全局异常过滤器统一；无请求体时 `@Body()` 为 `undefined` 而非 `{}`；返回字符串是 `text/plain`；可选参数和通配符用 Express 5 语法 `search{/:term}`、`assets/*path`。
 
 ### [Vite 8.4 发布了！| Vite](https://vite.dev/blog/announcing-vite8-4)
 
@@ -96,6 +171,32 @@ Vite 8.4 于 2026 年 11 月 26 日发布，重点强化开发服务器的文件
 ## 设计
 
 ## 其他
+
+### [面向工程经理的冲突解决：实用指南](https://thrivinginengineering.substack.com/p/conflict-resolution-for-engineering-managers)
+
+本文面向工程经理，系统讨论如何识别工程冲突背后的真实问题、区分技术、流程与所有权、人际、结构和行为问题，并用最小必要干预帮助团队作出决策；核心不是消除分歧，而是避免管理者成为瓶颈，让团队能分歧、决策、担责并继续协作。
+
+- 🔍 **先诊断**：冲突出现时先慢下来：要求具体例子而非“总是”“从不”“不可能”等概括，理解各方想保护或达成什么，判断分歧属于技术决策、优先级、责任还是待人方式，再决定是否介入以及后续由谁负责。
+- 💡 **冲突信号**：表面争论可能不是真实问题：工程师说任务要一个月而经理认为只需几天，追问后发现是任务版本不同，可拆成必需任务与后续改进；经理担心一周任务变三周，开发者担心故障与扩展责任，需用时间、风险、取舍和决策者等问题把争论变成可回答的问题。
+- 🧩 **技术争论**：技术分歧正常且常能暴露假设与风险，问题在讨论重复、阻碍决策或转向维护个人偏好；不必把每个技术差异变成胜负。GitLab 冲突管理列出 `competing`、`accommodating`、`compromising`、`collaborating`，紧急事件可快速决定，长期架构值得更多讨论，协作不等于每个决策都要共识。
+- 🔑 **明确所有权**：流程或所有权冲突反复出现，常因责任不清；可用 `Bain` 的 `RAPID` 模型明确谁推荐、提供输入、同意、决定和执行，小团队不必上正式框架但边界要清楚。文中团队约一年来实践更清晰的技术责任区：后端负责人可听取异议和替代方案，但最终决定并共同承担后果；安全、共享架构、跨团队和既定标准等决策仍需更广输入或批准，边界应事先说明。
+- ⚙️ **改流程与结构**：同一交接处反复争论就检查交接，同一组件反复争论就明确 owner；产品能加范围而工程仍背原截止日期时，要澄清范围与交付承诺如何协商。结构冲突源于组织优先级、资源或角色对立，不能只靠“多沟通”，有时必要决策属于争论者之上。
+- ⚠️ **行为边界**：要区分难相处的同事与有害行为；普通技术分歧不包括人身攻击、恐吓、报复、歧视、骚扰或故意阻挠。出现这些情况需明确边界，并按组织要求让 HR 或高层介入，遵循报告与升级流程，而不是用非正式调解处理严重不当行为。
+- 🧭 **介入时机**：管理者容易成为瓶颈，应尽量不替团队做决定；当双方不再倾听、未明确争论点、阻碍交付、影响其他成员或让人不敢发言时可介入。资深工程师反复否定初级工程师不同于同级之间的强争论；可以说“今天没进展，明天再谈”，但必须有明天；介入目的是推动前进，不是让团队依赖经理裁决。
+- 🧠 **自身卷入**：被质疑时容易防御和过度解释，可先停止对话、次日重开，例如说“昨天争论过头了，再来一次”；管理者权威会改变互动。工程师背景的管理者易执着于自己的做法，分享经验不等于坚持正确；授权是给决策空间，不是审批每个实现细节，有独立意见并能担责的人很有价值。
+- 💬 **远程协作**：并非每个困难对话都要开会；异步沟通让人有时间思考、留下记录且不打断工作。线程过大、问题混杂并产生噪音时，先回到少数关键问题，必要时用异步语音消息：每人录一分钟陈述，不被打断，下一人听完再回复；需要情绪被听见或对话复杂时再通话，会后把决策和承诺书面记录。
+- ✅ **验证闭环**：礼貌结束不等于真正解决；看后续能否继续合作、争论是否消失或渗入无关对话、是否出现挖苦阻挠，并检查是否真正决策、所有权是否清楚、约定变更是否发生、同一争论是否复发、流程或结构问题是否处理。有人需要时间接受结果，有时需调整职责而非强求一致；有害行为持续、拒绝合法决定或损害团队时需正式升级或调整团队。
+- 🎯 **最终目标**：冲突是工程工作的一部分，差异有时能帮助团队作出更好决策；目标不是让团队永远一致，而是让人能分歧、决定、接受责任并继续合作。若每次分歧都由经理裁决，系统就会依赖经理随时在场，既消耗管理者也阻碍团队成长。
+
+### [如何在大型科技公司中找到意义](https://www.seangoedecke.com/how-to-find-meaning-in-large-tech-companies/)
+
+文章讨论在大科技公司工作的意义：作者认为许多工程师厌恶大公司，不只是因为组织失调阻碍写代码，而是对混乱有洁癖，且长期扮演重视 OKRs、截止日期等事项会导致异化；但大公司能通过规模化改善数百万用户的产品体验，修复缺陷、增加功能和减缓企业软件恶化都有真实价值，前提是能容忍混乱并对职场政治保持健康抽离。
+
+- 🧠 **讨厌的根源**：作者认为，许多工程师讨厌大公司并非只因组织失调妨碍写代码和发布，而是对混乱有强烈的整洁强迫；他们连思考失调都觉得像被污染，因此不愿理解或绕开它，文章用《Anathem》中被迫研究无意义《The Book》的惩罚类比这种自我损害。
+- 💬 **角色扮演与异化**：大公司把 OKRs、部分截止日期、内部培训和营造员工 hype 等视为重要，长期假装对这些事投入会让人异化，甚至觉得重要性本身是幻觉。
+- 📈 **规模化价值**：在大公司工作可影响数百万用户；让 `Teams` 变好一点点也是对百万用户生活的小改善，每修复一个 bug 或增加一个功能都会累计节省用户数月或数年时间，即使企业软件整体变差，减缓恶化仍有意义。
+- 🛠️ **难度与限制**：软件工程本身很难，在大组织中做成事也很难，两者叠加形成困难泥沼，可能需要走繁琐流程或参与贬低性的政治游戏，还可能被小公司工程师嘲讽和编造幻想故事。
+- 💡 **应对与条件**：作者建议用接触孩子、公园、好书或服药等真实重要事物来反驳工作带来的虚无感，少想工作；若能容忍混乱、个人生活丰富并对职场政治保持健康抽离，大公司仍可成为丰富意义来源。
 
 ### [如何成为一名公认的优秀工程师？](https://www.approachwithalacrity.com/p/how-do-you-become-known-as-a-good)
 
