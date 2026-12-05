@@ -49,10 +49,10 @@ const rawSubscriptions: RawSubscriptionItem[] = [
   },
   {
     name: 'Google AI Ultra (20 TB)',
-    yearly: toFixed2Number(14500 * 12 * JPY_TO_RMB),
+    yearly: toFixed2Number(32000 * 12 * JPY_TO_RMB),
     expiry: '2027-11-23',
     category: 'productivity',
-    extra: '14500JPY/Month',
+    extra: '32000JPY/Month',
   },
   {
     name: 'ChatGPT Pro（一号）',
