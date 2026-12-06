@@ -77,7 +77,11 @@ export const Subscription = () => {
     {
       title: t('subscription.type'),
       key: 'category',
-      render: (_, record) => t(`subscription.category.${record.category}`),
+      render: (_, record) => (
+        <Tag color={record.category === 'productivity' ? 'blue' : 'purple'}>
+          {t(`subscription.category.${record.category}`)}
+        </Tag>
+      ),
     },
     { title: t('subscription.notes'), dataIndex: 'extra', key: 'extra' },
   ]
