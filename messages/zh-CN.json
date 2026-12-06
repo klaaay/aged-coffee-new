@@ -108,6 +108,12 @@
   },
   "subscription": {
     "name": "名称",
+    "billingCycle": "订阅周期",
+    "cycle": {
+      "monthly": "月订阅",
+      "yearly": "年订阅"
+    },
+    "nonRenewal": "不再订阅",
     "plan": "套餐",
     "expiry": "到期时间",
     "daysLeft": "剩余天数",

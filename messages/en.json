@@ -108,6 +108,12 @@
   },
   "subscription": {
     "name": "Name",
+    "billingCycle": "Billing cycle",
+    "cycle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "nonRenewal": "Not renewing",
     "plan": "Plan",
     "expiry": "Expiry",
     "daysLeft": "Days left",

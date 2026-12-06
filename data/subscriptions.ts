@@ -1,18 +1,29 @@
 export type SubscriptionCategory = 'productivity' | 'entertainment'
 
-export interface SubscriptionItem {
+interface SubscriptionDetails {
   name: string
-  yearly: number
-  monthly: number
-  expiry: string
   category: SubscriptionCategory
   extra?: string
 }
 
-type RawSubscriptionItem = Omit<SubscriptionItem, 'yearly' | 'monthly'> & {
-  yearly?: number
-  monthly?: number
+type MonthlySubscription = {
+  billingCycle: 'monthly'
+  renewalDay: number
+  // 标记不再订阅时，填写最后一期的到期日。
+  nonRenewalExpiry?: string
 }
+
+export type SubscriptionItem = SubscriptionDetails &
+  ({ billingCycle: 'yearly'; expiry: string } | MonthlySubscription) & {
+    yearly: number
+    monthly: number
+  }
+
+type RawSubscriptionItem = SubscriptionDetails &
+  ({ billingCycle?: 'yearly'; expiry: string } | MonthlySubscription) & {
+    yearly?: number
+    monthly?: number
+  }
 
 // 中国外汇交易中心 2026-11-20 人民币汇率中间价
 export const DOLLAR_TO_RMB = 6.7131
@@ -49,23 +60,27 @@ const rawSubscriptions: RawSubscriptionItem[] = [
   },
   {
     name: 'Google AI Ultra (20 TB)',
+    billingCycle: 'monthly',
+    renewalDay: 5,
     yearly: toFixed2Number(32000 * 12 * JPY_TO_RMB),
-    expiry: '2027-11-23',
     category: 'productivity',
     extra: '32000JPY/Month',
   },
   {
     name: 'ChatGPT Pro（一号）',
+    billingCycle: 'monthly',
+    renewalDay: 3,
     yearly: toFixed2Number(100 * 12 * DOLLAR_TO_RMB),
-    expiry: '2027-10-03',
     category: 'productivity',
     extra: '100USD/Month',
   },
   {
     name: 'ChatGPT Pro（二号）',
-    yearly: toFixed2Number(100 * 12 * DOLLAR_TO_RMB),
-    expiry: '2027-10-03',
+    billingCycle: 'monthly',
+    renewalDay: 19,
+    yearly: toFixed2Number(20 * 12 * DOLLAR_TO_RMB),
     category: 'productivity',
+    extra: '20USD/Month',
   },
   {
     name: 'DeepSeek API',
@@ -236,5 +251,6 @@ const rawSubscriptions: RawSubscriptionItem[] = [
 export const subscriptions: SubscriptionItem[] = rawSubscriptions.map((item) => {
   const yearly = item.yearly ?? toFixed2Number(item.monthly! * 12)
   const monthly = item.monthly ?? toFixed2Number(yearly / 12)
-  return { ...item, yearly, monthly }
+  if (item.billingCycle === 'monthly') return { ...item, yearly, monthly }
+  return { ...item, billingCycle: 'yearly', yearly, monthly }
 })

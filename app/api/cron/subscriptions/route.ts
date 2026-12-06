@@ -1,43 +1,53 @@
 import type { NextRequest } from 'next/server'
-import { subscriptions } from '@/data/subscriptions'
+import { subscriptions, type SubscriptionItem } from '@/data/subscriptions'
 import {
-  getDaysUntilExpiry,
   getExpiringSubscriptions,
+  getSubscriptionDaysUntilExpiry,
+  getSubscriptionExpiry,
+  MONTHLY_REMINDER_DAYS,
   SUBSCRIPTION_TIME_ZONE,
+  YEARLY_REMINDER_DAYS,
 } from '@/utils/subscriptions'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
-
-const EXPIRY_WARNING_DAYS = 30
 
 interface TelegramResponse {
   ok: boolean
   description?: string
 }
 
-function formatReminderMessage(now: Date) {
-  const expiring = getExpiringSubscriptions(subscriptions, EXPIRY_WARNING_DAYS, now)
-  if (!expiring.length) return null
-
+function formatReminderMessage(expiring: SubscriptionItem[], now: Date) {
   const date = new Intl.DateTimeFormat('zh-CN', {
     timeZone: SUBSCRIPTION_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(now)
-  const items = expiring.map((item) => {
-    const days = getDaysUntilExpiry(item.expiry, now)
-    const remaining = days === 0 ? '今天到期' : `剩余 ${days} 天`
-    return `• ${item.name}：${item.expiry}（${remaining}，¥${item.yearly}/年）`
-  })
+  const message = [`🔔 订阅到期提醒 · ${date}`]
+  const yearly = expiring.filter((item) => item.billingCycle === 'yearly')
+  const monthly = expiring.filter((item) => item.billingCycle === 'monthly')
 
-  return [
-    `🔔 订阅到期提醒 · ${date}`,
-    '',
-    `未来 30 天内有 ${expiring.length} 项订阅即将到期：`,
-    ...items,
-  ].join('\n')
+  if (yearly.length) {
+    message.push('', `未来 ${YEARLY_REMINDER_DAYS} 天内有 ${yearly.length} 项订阅即将到期：`)
+    for (const item of yearly) {
+      const days = getSubscriptionDaysUntilExpiry(item, now)
+      const remaining = days === 0 ? '今天到期' : `剩余 ${days} 天`
+      message.push(`• ${item.name}：${item.expiry}（${remaining}，¥${item.yearly}/年）`)
+    }
+  }
+
+  if (monthly.length) {
+    message.push('', `${MONTHLY_REMINDER_DAYS} 天后有 ${monthly.length} 项月订阅即将到期：`)
+    for (const item of monthly) {
+      const expiry = getSubscriptionExpiry(item, now)
+      message.push(
+        `• ${item.name}：${expiry}（剩余 ${MONTHLY_REMINDER_DAYS} 天，¥${item.monthly}/月）`
+      )
+    }
+  }
+
+  return message.join('\n')
 }
 
 async function sendTelegramMessage(token: string, chatId: string, text: string) {
@@ -74,17 +84,18 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const message = formatReminderMessage(new Date())
-  if (!message) {
+  const now = new Date()
+  const expiring = getExpiringSubscriptions(subscriptions, YEARLY_REMINDER_DAYS, now)
+  if (!expiring.length) {
     return Response.json({ success: true, sent: false, count: 0 })
   }
 
   try {
-    await sendTelegramMessage(token, chatId, message)
+    await sendTelegramMessage(token, chatId, formatReminderMessage(expiring, now))
     return Response.json({
       success: true,
       sent: true,
-      count: getExpiringSubscriptions(subscriptions, EXPIRY_WARNING_DAYS).length,
+      count: expiring.length,
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Telegram 消息发送失败'
