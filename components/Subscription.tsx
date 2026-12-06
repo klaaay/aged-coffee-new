@@ -38,9 +38,11 @@ export const Subscription = () => {
       key: 'billingCycle',
       render: (_, record) => (
         <>
-          {t(`subscription.cycle.${record.billingCycle}`)}
+          <Tag color={record.billingCycle === 'monthly' ? 'orange' : 'green'}>
+            {t(`subscription.cycle.${record.billingCycle}`)}
+          </Tag>
           {record.billingCycle === 'monthly' && record.nonRenewalExpiry && (
-            <Tag className="ml-2">{t('subscription.nonRenewal')}</Tag>
+            <Tag>{t('subscription.nonRenewal')}</Tag>
           )}
         </>
       ),
