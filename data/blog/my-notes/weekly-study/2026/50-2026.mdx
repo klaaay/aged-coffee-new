@@ -63,6 +63,23 @@ antfu 的 img-auto-parallax 提供一个可替换普通 `<img>` 的 WebComponent
 
 ## 更新
 
+### [宣布 TypeScript 7.1 RC 发布 - TypeScript](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/)
+
+TypeScript 7.1 RC 于 2026 年 12 月 4 日发布，在 7.0 基础上补齐环境模块导入属性、Source Phase Imports、es2026 目标与新 API，并把 Volar 的内容映射模型、实验性 WASI/WASM 支持和大量性能优化纳入 RC；该版本已功能完整，官方预计约两周后稳定发布，后续转向 7.2。
+
+- 🚀 **RC 发布**：发布 TypeScript 7.1 RC，可通过 `npm install -D typescript@rc` 安装；版本已 feature-complete，官方预计约两周内稳定发布，之后转向 7.2。
+- 🧩 **环境模块**：环境模块声明现支持导入属性，可写 `declare module "*" with { type: "css" }`、`type: "text"` 或 `type: "bytes"`，按属性返回 `CSSStyleSheet`、`string` 或 `Uint8Array`，缺少必需属性会报错；匹配项不校验磁盘文件，且不随 TypeScript 内置库发布，库作者不应在包中提供，终端用户需自行声明。
+- 🔗 **源阶段导入**：新增 ECMAScript 提案中的 `import source` 与 `import.source()`，仅默认导入可写 `import source`，返回 `AbstractModuleSource`，Wasm 导入得到 `WebAssembly.Module` 并可传给 `WebAssembly.instantiate`；source import 保留标识可用于 Map/Set 比较，但需 `--module` 为 `esnext`、`nodenext` 或 `preserve` 且启用 `esnext` 的 `--lib`/`--target`，JavaScript source import 仍受环境与工具支持限制。
+- 📦 **目标与库**：`--target es2026` 和 `--lib es2026` 成为稳定选项，纳入 `Math.sumPrecise()`、`Iterator.concat()`、`JSON.rawJSON()`、`Error.isError()`、`Map`/`WeakMap` 的 `getOrInsert` 系列、`Uint8Array` 的 base64/hex 方法和 `Array.fromAsync()`；`--lib esnext` 还加入 `Promise.allKeyed`、`Promise.allSettledKeyed`、`Iterator.zip`/`zipKeyed` 及 `chunks`/`join`/`includes`。
+- 🛠️ **新 API**：7.1 新 API 按入口拆分：`typescript/sync`、`typescript/async`、`typescript/fs`、`typescript/ast`、`typescript/ast/is`、`typescript/ast/factory` 和实验性 `typescript/wasm`；同步客户端支持编译器选项、类型检查器和 Program API，示例直接传入文件名与选项，不像 `tsc` 那样发现或加载 `tsconfig.json`，也不支持 `--project`。
+- 🔄 **快照机制**：API 以 snapshot 表示某一时刻的全部项目和程序，可用 `api.createSnapshot` 新建或 `snapshot.update` 从旧快照派生，并通过 `ensurePrograms` 指定需要观察更新的 Program；Program 的 `id` 在快照间保持，旧快照仍可查询，不同快照派生的 program/project/checker 对象不可混用，Snapshot/API/Program 都需 `using` 或手动 `dispose()`。
+- 🧭 **虚拟文件系统**：文件系统 API 包括 `createFileSystem`、`createFileSystemWithLib`、`createFileSystemLayer` 和 `createFileSystemFromSnapshot`：可定义全虚拟文件系统、挂载只读默认库、在基础快照或宿主文件系统上叠加变更，并用 `emitToString()` 不写盘获取输出；文件监听需单独实现，创建/删除/修改通过 `snapshot.update()` 的 `fileNotifications` 提供。
+- 🎨 **内容映射器**：内容映射器把 Volar 核心模型变为一等能力，可为 `.vue`、`.svelte`、`.astro`、MDX、CSS Modules、Ember 等格式生成带回映区域的虚拟文件，从而让类型检查、错误定位和工具支持嵌入的 JS/TS；需在 `tsconfig.json` 的 `contentMappers` 注册包和扩展名，CLI 运行 `tsc` 时需加 `--runExternalCode`，VS Code 需工作区信任和授权，可用 `js/ts.contentMappers.enabled` 关闭。
+- ⚙️ **动态导入重写**：新增 `--disableDynamicImportExtensionRewriting`：启用 `--rewriteRelativeImportExtensions` 时，TypeScript 默认会为 `import()`/`require()` 的非字面量路径发出运行时扩展名重写辅助函数；该选项可完全关闭该辅助函数，适用于内容映射器同时指定 `outputExtensions` 和 `include` 过滤等无法可靠重写的场景，但开发者或工具需自行写入并验证正确路径。
+- 🧪 **WASM 支持**：实验性 `wasip1/wasm` 支持已发布，包 `@typescript/typescript-wasip1-wasm` 内含 `lib/tsc.wasm`，可作为库经 `instantiateWasm` 实例化以访问 API，也可在 wasmtime、wasmer 或 wazero 等 WASI 运行时中执行 `tsc` CLI 或 LSP；该能力使 TypeScript 7.1 可运行在浏览器、TypeScript Playground 和 VS Code Web 扩展中，但仍属实验性。
+- ⚡ **性能优化**：RC 在 7.0 约 10 倍于 6.x 的基础上继续优化内存和构建速度；默认 4 个类型检查线程且 `--noEmit` 时，mui-docs 从 19.1s 降至 8.77s（2.2x，54.2%），vscode 从 19.4s 降至 14.9s（1.3x，23.0%），内存 mui-docs 从 7043 MiB 降至 3580 MiB（49.2%），vscode 从 8401 MiB 降至 6162 MiB（26.6%）。
+- ⚠️ **行为变更**：行为变更包括分布式类型参数检查更严格：条件类型在联合类型上分发后，分支内的 `T` 应视为原类型参数的子类型而非同一类型，因此 `A extends B ? never : Show<A, B>` 这类代码可能报 `Type 'B' does not satisfy the constraint 'A'`；升级时可能需要移除不必要约束或增加条件类型检查，同时留意 DOM 的 `lib.d.ts` 更新带来的类型检查影响。
+
 ### [CSS Typed Object Model API - Web API | MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Typed_OM_API)
 
 CSS Typed Object Model API 被 MDN 标记为 Baseline 2026 的新近可用特性：自 2026 年 11 月起可在最新设备和浏览器版本中跨浏览器使用，但旧设备或浏览器可能不支持。该 API 将 CSS 值暴露为类型化 JavaScript 对象而非字符串，目标是让 CSS 读写更简单、更可靠，并相比 `HTMLElement.style` 降低字符串解析与拼接带来的性能开销。
