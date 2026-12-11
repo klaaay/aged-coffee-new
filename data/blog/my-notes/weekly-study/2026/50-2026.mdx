@@ -1,0 +1,96 @@
+---
+title: 2026-第五十周
+date: '2026-12-07'
+tags: ['WEEKLY-2026']
+draft: false
+summary: ''
+---
+
+`该周报主要为各个地方内容的汇总整理`
+
+<TOCInlineWithSticky toc={props.toc} />
+
+## 技术
+
+### [MCP 事件如何运作（其实就是 Webhook）| Svix 博客](https://www.svix.com/blog/mcp-events/)
+
+MCP Events 是 Model Context Protocol 的事件扩展，允许 AI 客户端订阅另一系统中的新评论、合并 PR、P1 故障等事件并据此行动；规范已于 11 月 19 日作为 SEP-3415 合并，支持轮询、推送和 Webhook 三种投递方式，其中 Webhook 是 Standard Webhooks 的配置，ChatGPT 是首个主要支持客户端。
+
+- 🧩 **三种投递模式**：服务器可按事件类型选择 `events/poll`、`events/stream` 或 `events/subscribe`；轮询由客户端按服务器建议间隔拉取游标之后的事件，推送保持请求打开并以通知送达，Webhook 向回调 URL POST。轮询和推送在单个订阅内保序，Webhook 仅尽力保序。
+- 🚀 **规范定稿**：MCP Events 于 11 月 19 日以 SEP-3415 合并，扩展标识为 `io.modelcontextprotocol/events`；最终版相较 10 月草案将 `webhook-id` 改为服务器为每条消息生成且不得由 `eventId` 派生，错误码仍属临时定义。
+- 📦 **事件发现与结构**：`events/list` 描述服务器提供的事件，包括名称、描述、支持的投递模式、用于过滤参数的 `inputSchema` 和载荷的 `payloadSchema`；每个事件统一包含 `eventId`、`name`、`timestamp`、`data` 和 `cursor`，客户端可用 `cursor` 在中断后续传。
+- 🌐 **支持生态**：截至 12 月 2 日，支持仍处早期：ChatGPT 以草案规范提供 Webhook，OpenCode v2.4.0 支持推送并触发自动化，Hermes Agent v0.22.5 为实验性 Webhook，fast-agent、Postman CLI、MCPJam Inspector 覆盖轮询或推送；官方 TypeScript 与 Python SDK 的 PR 仍未发布，Vercel AI SDK、TanStack AI、Mastra、FastMCP 等多属实验或草案。
+- 💬 **ChatGPT 接入**：ChatGPT 在 Web 端 Work chats、桌面端选择 Cloud 以及 dots 中，对配置为插件的 MCP 服务器使用 Webhook；它采用草案规范的回调验证，订阅时自带 `whsec_` 签名密钥并设置 `ttlMs`，尚不支持轮询、流式以及 `gap`、`terminated` 控制消息。
+- 🔄 **与传统 Webhook 差异**：MCP Events 由客户端在运行时订阅，通过 `events/list` 发现事件和 JSON Schema，密钥由客户端生成，端点默认会过期，支持服务器定义参数过滤和 `cursor` 重放，载荷更小并常通过工具取详情；MCP Events 通常承接上游 Webhook 到代理的最后一跳。
+- 📝 **Webhook 投递格式**：Webhook 投递使用 Standard Webhooks 的 `webhook-id`、`webhook-timestamp`、`webhook-signature`，并增加 `X-MCP-Subscription-Id` 供接收方选择密钥；每次请求一个事件且不超过 256 KiB，每次重试重新签名，`webhook-id` 在同一投递重试中保持不变但不得由 `eventId` 派生。
+- 🔑 **订阅生命周期与密钥轮换**：订阅以 `ttlMs` 请求寿命、以 `refreshBefore` 授予到期时间，客户端需在到期前再次调用 `events/subscribe`；相同用户、URL、事件名和规范化 JSON 参数会更新既有订阅。客户端生成 `whsec_` 密钥，轮换时提交新密钥，服务器应在宽限窗口内同时用旧密钥和新密钥签名。
+- ✅ **回调端点验证**：服务器必须任选握手、服务器侧允许列表、已带外确认的 URL 或 `/.well-known/mcp-webhook-receiver.json` 之一验证回调；ChatGPT 使用签名 `verification` 消息回显 challenge，但任何回显 URL 都能通过，更强的端点签名验证仍是 Standard Webhooks 草案扩展。失败会以 `CallbackEndpointError` 从 `events/subscribe` 返回。
+- 🛡️ **安全约束**：投递时需解析并校验 IP、连接已校验地址且禁止重定向以防 SSRF；事件载荷进入模型上下文会带来提示注入风险，应使用仅含 ID 和摘要的轻载荷并通过工具获取完整记录，同时防止事件循环；用户失去访问权限时应停止投递并发送 signed `terminated`。
+- ⚡ **接收端职责**：接收端需对原始请求体验签、拒绝超过 5 分钟的旧时间戳、按 `webhook-id` 去重并在单个订阅内按 `eventId` 去重，自行应答 `verification` 并转发 `cursor`、`gap`、`terminated`；应在约 5 秒超时前先存储或入队再返回 2xx，无法接收入站 HTTP 时可在前面部署转发代理。
+- 🧠 **可靠事件日志**：MCP Events 只能重放服务器仍保留的事件；推荐 POKE 模式，将每次变更写入按客户隔离的追加式日志，再由同一日志服务 `cursor`、轮询、流式与 Webhook，避免重启或订阅失效期间丢事件。
+- 🛠️ **Svix 支持**：Svix 提供 `/app/{app_id}/mcp-events/subscribe` 与 `unsubscribe` 专用路由，负责端点握手验证、Standard Webhooks 签名、重试、密钥轮换宽限期和 SSRF 防护；握手默认回显，可设 `challengeMode` 为 `challenge-response`，未请求 TTL 的订阅 7 天不刷新会过期，轮换旧密钥默认保留 5 分钟。调用方仍需校验用户授权，并把 Svix 的 HTTP 错误转换为 JSON-RPC 的 `CallbackEndpointError`、`InvalidParams` 或内部错误。
+- 🔮 **后续重点**：下一步是合并官方 TypeScript 和 Python SDK，之后多数服务器与草案期客户端预计迁移到最终规范；轮询和推送已在 OpenCode、fast-agent 等客户端出现，但 ChatGPT 尚未使用，Svix 也在研究同时支持两种轮询模型。
+
+### [Agent Harnesses 可视化指南 - 作者：Maarten Grootendorst](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses)
+
+文章以教育框架 TinyAgent 为基线，基于 TinyAgent v0.1.1、Pi v1.2.0、OpenCode v2.0.29、Hermes 0e427d7 和 OpenClaw v2026.10.3 的代码快照，拆解开源 agent harness 如何围绕无状态 LLM 构建提示、工具、会话、记忆与护栏，并比较 Pi 的极简终端形态、OpenCode 的服务器与子代理、Hermes 的个人助理层及 OpenClaw 的多通道常驻设计；其意义在于说明同一 LLM 换用不同 harness 会得到能力、隐私边界和上下文管理方式显著不同的 agent，选型需结合场景。
+
+- 🧩 **核心边界**：LLM 只是无状态的 token 输入输出机器，harness 负责生成提示、执行工具、保存会话、实施护栏等；LLM 位于中心但不被 harness 修改，二者组合成 agent，harness 对最终行为的影响可与模型选择相当甚至更大。
+- 📦 **快照范围**：文章固定 TinyAgent v0.1.1、Pi v1.2.0、OpenCode v2.0.29、Hermes 0e427d7、OpenClaw v2026.10.3 作为代码快照，并提醒这些框架更新很快，核心应用体量统计未计入插件或扩展。
+- ⚙️ **TinyAgent 基线**：TinyAgent 是约 600 行 Python 的教育框架，用 `LLM()`、`Memory()`、`Tools()` 等按书中章节组织的模块把本地 Gemma 4 变成 agent；核心为 ReAct 循环，每轮推理、调用工具、观察结果，`_step` 不到 20 行，定位为教学而非生产。
+- 🚀 **Pi 极简形态**：Pi 是约 100K 行的极简生产 harness，终端运行且无服务器，默认仅 `read`、`write`、`edit`、`bash` 四个工具；上下文达到 184k token 时压缩并保留最近 20k token，会话以 JSONL 的 `id`/`parent` 指针保存，可回退和分支；`edit` 支持精准改行，日志只回传最后 2,000 行加文件路径；运行中可注入 `steer` 消息重定向下一次 LLM 调用，`follow-up` 消息则等到 agent 本应停止后再处理。
+- 🌐 **OpenCode 共享会话**：OpenCode 在 agent 前增加 HTTP server，让终端、桌面等客户端共享一个 SQLite 会话；每步从数据库读历史、跑一轮模型并写回，关闭终端后可由 Web app 继续，代码体量与 Pi 大致相当。
+- 🔄 **OpenCode 模式**：OpenCode 的 `Code Mode` 基于 CodeAct，让模型写一段脚本串联工具调用并等全部完成；`Plan Mode` 不改变 ReAct 循环，只封锁除 `plan.md` 外的 `edit`；对 `read`、`grep`、`glob` 等读取任务派子代理执行，只把摘要返回主代理以节省上下文。
+- 🧠 **Hermes 记忆与技能**：Hermes 在编码核心外增加个人助理层，集成 Slack、WhatsApp 等聊天应用，内置 >50 个工具和 >50 个技能；用 `MEMORY.md` 存环境、项目结构、工具经验和教训，用 `USER.md` 存用户角色、沟通风格、工作流和偏好；技能默认只加载 YAML 头，需要时用 `skill_view(...)` 读取全文。
+- 🧪 **Hermes 学习与子代理**：Hermes 的 review agent 在会话调用工具超过 10 次后触发，查看完整轨迹并决定是否把模式压缩成新技能或更新旧技能；它还可并行派生子代理，每个聚焦一个文件或目录并返回摘要，主代理汇总摘要而非吸收全部上下文。
+- 💬 **OpenClaw 网关与心跳**：OpenClaw 是最大框架，介绍称有 30+ 聊天通道；多通道网关把个人私信放入 Main Session，把群聊放入独立 Group Session 以建立隐私边界；每 30 分钟触发 heartbeat，按 `HEARTBEAT.md` 检查新消息和任务，无事项则保持安静，有重要邮件可通知用户；示例中 08:00 cron 生成邮件摘要，8:30 和 9:00 无动作，9:30 重要邮件到达后通知。
+- 🔍 **OpenClaw 记忆机制**：OpenClaw 在压缩前执行 memory flush 把记忆写盘；用 Agentic RAG 查询，混合 BM25 与 embeddings，施加 30 天 recency decay 并用 MMR 去重和重排；夜间 Scheduled Dreaming 分 light、deep、REM 三阶段评分日志、抽取事实并写入 `MEMORY.md`。
+- 📊 **横向差异**：横向看，系统提示阶段 Hermes 与 OpenClaw 消耗相近 token 但重点不同：Hermes 暴露 21 个默认工具，OpenClaw 默认仅 7 个核心工具而偏重 `SOUL.md`、`MEMORY.md` 和规则；Hermes 压缩较早，OpenClaw 还把大量上下文存入每日日志；OpenCode 用数据库跟踪会话，OpenClaw 用每日文件。
+- 🎯 **选型判断**：四个生产 harness 都继承压缩、精准编辑和日志截断等基线能力，但 Pi 适合极简终端，OpenCode 适合多客户端共享会话，Hermes 与 OpenClaw 面向个人助理和常驻场景；文章强调没有直接答案，需按需求选择，并可据此设计自己的 harness。
+
+## 工具
+
+### [GitHub - antfu/img-auto-parallax：一个可直接替换 \<img\> 的 WebComponent，直接在设备端为任意照片带来深度与视差效果，让照片栩栩如生。· GitHub](https://github.com/antfu/img-auto-parallax)
+
+antfu 的 img-auto-parallax 提供一个可替换普通 `<img>` 的 WebComponent，通过设备端深度估计和视差渲染让照片产生立体感；它由 Vercel 的 `vgpu` 驱动，强调开箱即用，并以 WebGL 和预编译深度图等方式覆盖不支持 WebGPU 的环境。
+
+- 🚀 **组件登场**：提供 `<img-auto-parallax>` WebComponent，可直接替换普通 `<img>`，使用 `src` 和 `alt` 属性；安装命令为 `pnpm add img-auto-parallax`，并需 `import 'img-auto-parallax/define'` 注册组件。
+- 🧩 **核心机制**：在设备端完成实时深度估计并渲染视差效果，底层由 Vercel 的 `vgpu` 驱动，照片无需上传服务器处理。
+- 🛡️ **安全上下文**：必须通过 HTTPS 或 localhost 提供服务；在纯 `http://` 下所有元素会退化为普通 `<img>`，WebGPU 与设备运动事件同样要求安全上下文。
+- ⚙️ **WebGPU 限制**：实时深度估计依赖 WebGPU；在没有 WebGPU adapter 的设备上，可通过 `src-depth` 提供预编译深度图，默认图像层用 WebGL 渲染，但景深和独立前景/背景层仍需要 WebGPU。
+- 📱 **陀螺仪权限**：iOS Safari 需要用户手势后才能共享设备运动数据，点击图片会自动提示；自定义 UI 需在 click 处理器内调用 `getGyroPermission()` 和 `requestGyroPermission()`。`trigger="auto"` 时，触摸设备在获得有效倾斜读数前回退到滚动位置，并尊重 reduced motion。
+- 🛠️ **开发与许可**：开发命令包括 `pnpm install`、`pnpm dev` 和 `pnpm run ci`；`pnpm dev` 启动文档与 playground 并使用库源码，`pnpm run ci` 执行 lint、typecheck、knip、build 和 test。项目采用 MIT 许可，捆绑模型采用 Apache-2.0，详见 `models/NOTICE.md`。
+
+## 更新
+
+### [CSS Typed Object Model API - Web API | MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Typed_OM_API)
+
+CSS Typed Object Model API 被 MDN 标记为 Baseline 2026 的新近可用特性：自 2026 年 11 月起可在最新设备和浏览器版本中跨浏览器使用，但旧设备或浏览器可能不支持。该 API 将 CSS 值暴露为类型化 JavaScript 对象而非字符串，目标是让 CSS 读写更简单、更可靠，并相比 `HTMLElement.style` 降低字符串解析与拼接带来的性能开销。
+
+- ✅ **Baseline 2026**：MDN 将其列为 2026 年 11 月起新近可用，覆盖最新设备和浏览器版本；旧设备或浏览器可能无法使用。
+- ⚡ **类型化与性能**：CSS 值以专用 JS 对象表示，数值可用真实 JS number 并执行带单位感知的数学操作；直接操作值再转回底层值，避免构建和解析 CSS 字符串，通常比 `HTMLElement.style` 更快。
+- 🧩 **CSSStyleValue 基类**：`CSSStyleValue` 是所有 Typed OM 可访问 CSS 值的基类，实例可用在期望字符串的位置；`CSSStyleValue.parse()` 将指定属性值解析并返回首个 `CSSStyleValue`，`parseAll()` 返回所有匹配值的数组。
+- 🛠️ **StylePropertyMap**：`StylePropertyMap` 提供 CSS 声明块的表示，作为 `CSSStyleDeclaration` 的替代；支持 `set()` 修改声明、`append()` 新增声明、`delete()` 删除指定属性声明以及 `clear()` 清空全部声明。
+- 🎨 **自定义属性与关键字**：`CSSUnparsedValue` 表示引用自定义属性的值，由字符串片段和变量引用列表组成，并提供构造器及 `entries()`、`forEach()`、`keys()`；`CSSKeywordValue` 表示 CSS 关键字和其他标识符，提供构造器和 `value()` 读写值。
+- 🧠 **数值与数学表达式**：`CSSNumericValue` 支持 `add`、`sub`、`mul`、`div`、`min`、`max`、`equals`、`to`、`toSum`、`type`、`parse` 等操作，`div` 除以 0 会抛错；`CSSMathValue` 子树覆盖 `max()`、`min()`、`clamp()`、取负、`calc(1 / <value>)`、乘积与求和等复杂数值。
+- 📦 **其他值接口**：`CSSStyleValue` 子类还包括 `CSSImageValue`（如 `background-image`、`list-style-image`、`border-image-source`）、`CSSPositionValue`（如 `object-position`）、`CSSTransformValue`（包含一个或多个 `CSSTransformComponent`）和 `CSSUnitValue`（单一单位或命名数字与百分比）。
+
+### [发布 v5.0.0 · honojs/hono · GitHub](https://github.com/honojs/hono/releases/tag/v5.0.0)
+
+Hono 发布 v5.0.0 重大版本，核心是显著减小包体积并强化 agent-first 工作流：仅发布 ESM、运行时适配器拆分为独立包、移除废弃 API，同时新增 hono/handler、Hono JSX Signals、Hono CLI 1.0、模板与技能包；升级包含破坏性变更，需先阅读迁移指南。
+
+- 🚀 **正式发布**：Hono v5.0.0 是重大版本，包体积约减半：安装体积从 1.32 MB 降至 0.71 MB，减少 46%；文件数从 577 降至 318，减少 45%；tarball 从 251 KB 降至 172 KB，减少 32%。这源于移除 CommonJS 构建、拆分运行时适配器、从发布的 .js 文件中去掉 JSDoc，且包含破坏性变更。
+- 📦 **仅 ESM**：`hono` 现在仅发布 ESM，CommonJS 构建被移除；Node.js 需 22.12 或更高版本，`require('hono')` 在该版本仍可用。TypeScript 的 `moduleResolution` 应设为 `bundler`、`node16` 或 `nodenext`。
+- 🌐 **适配器拆包**：运行时适配器从 `hono` 拆出到 `@hono/*` 独立包，例如 `hono/bun` 改为 `@hono/bun`。这些包也兼容 Hono v4.13.9 或更高版本，可先迁移；`hono/cloudflare-pages` 被移除且无替代，`hono/adapter` 的 `env()` 和 `getRuntimeKey()` 保留。
+- 🧩 **defineHandler**：新增 `hono/handler` 入口，提供 `defineHandler()`、`defineMiddleware()` 和 `composeHandlers()`。`defineHandler()` 在 app 外定义处理器，返回对象按 JSON 输出，字符串或 JSX 按 HTML 输出；选项接受 Standard Schema（Zod、Valibot、ArkType 等），校验 `param`、`query`、`json`、`form`、`header`、`cookie`、`body`，请求无效返回 400，返回值不符合 `response` 返回 500；`respondWith()` 可让同一处理器同时服务数据和页面。该 API 为实验性，可能变化，且与 Void 的 `defineHandler` 形状相同但校验写法不同。
+- 🎨 **JSX Signals**：`hono/jsx/signal` 为 Hono JSX 增加 `signal`、`computed`、`effect`、`batch`、`untracked`；把 signal 作为子节点或属性传入时，`hono/jsx/dom` 只更新对应文本或属性而不重新渲染组件。HonoX islands 可共享组件外创建的 signal，无需 Context 和 props；服务端所有请求共享该 signal，渲染时读取初始值并忽略写入，只应在浏览器写入。Signals 在 v5 为实验性。
+- 🛠️ **Agent CLI**：Agent-first 工具包括 Hono CLI 1.0：直接加载 Hono app，无需启动服务器即可检查，所有命令输出 JSON；`agent-init` 将用法写入 `AGENTS.md`。命令有 `request`、`batch`（步骤可带 `expect` 并保留 cookie）、`routes`、`snapshot`/`diff`、`browse`（执行页面 JS、填表或点击）、`init`。在 Cloudflare Workers 上 `c.env` 提供 KV、D1、R2 等真实本地绑定。
+- 📦 **模板与技能**：`create-hono` 0.20 生成 Hono v5 项目，每个模板包含 `AGENTS.md`，提示 agent 使用 Hono CLI 而非启动开发服务器；`honojs/skills` 提供 `hono`、`hono-jsx`、`hono-void` 三个技能，可通过 `npx skills add honojs/skills` 安装。
+- 📈 **Agent DX**：Agent DX 测试中，无 Hono CLI 时 15/15 次启动开发服务器，部分运行因服务器持续运行未结束；使用 CLI 和技能后为 0/15 次启动且全部通过。无 CLI 时 44 次运行中 24 次用 `pkill -f vite` 等命令停掉其他项目服务器，使用 CLI 后 84 次运行中为 0 次。与不用框架相比，使用 Hono 的 agent 少写 30–40% 代码、少用 15–30% token；CLI 不保证所有任务更快，但便于自检并减少对机器其他项目的影响。
+- 🛡️ **更安全默认**：`c.req.json()` 返回 `unknown` 而非 `any`；无 key 的 `c.req.query()` 和 `c.req.queries()` 可能返回 `undefined`；`c.json()` 对 `undefined` 等不可 JSON 序列化值抛出 `TypeError`，与 `Response.json()` 一致；handler/middleware 抛出的非 `Error` 值现在进入 `onError`；签名 cookie 的签名包含 cookie 名，v4 签发的签名 cookie 在 v5 验证失败，应用需重新设置。
+- 🔄 **路由与类型**：所有路由器的通配符匹配现在一致：段末的 `*` 是通配符且可匹配空内容，段中间的 `*`（如 `/x*y`）不是通配符，通配符后紧跟可选参数（如 `/files/*/:name?`）不再支持。`c.executionCtx.access` 在 Cloudflare Workers 上新增类型，用于 Cloudflare Access 认证请求；新增 Ant 运行时适配器 `@hono/ant`。
+- ⚠️ **废弃与支持**：`app.fire()`、`app.mount()`、`req.matchedRoutes`、`req.routePath` 等废弃 API 被移除，完整替代项见迁移指南；Hono v4 仅接收安全修复至 2027 年 4 月底并从 v4 分支发布，新功能和其他修复进入 v5，建议尽快升级。
+
+## 设计
+
+## 其他
