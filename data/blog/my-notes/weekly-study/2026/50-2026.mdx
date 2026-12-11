@@ -50,6 +50,47 @@ MCP Events 是 Model Context Protocol 的事件扩展，允许 AI 客户端订�
 
 ## 工具
 
+### [GitHub - voidauth/voidauth：为你的自托管宇宙提供单点登录 · GitHub](https://github.com/voidauth/voidauth/)
+
+VoidAuth 是一个面向自托管应用的开源 SSO 认证与用户管理提供方，提供 OIDC、Proxy ForwardAuth、LDAP 等接入方式，并内置 Passkeys、多因素认证、邀请注册和可定制界面；项目通过 Docker Compose 快速部署，旨在为自托管环境提供统一认证入口。
+
+- 🚀 **项目定位**：VoidAuth 是 AGPL-3.0 许可的开源 SSO 认证与用户管理提供方，部署在自托管应用前并提供统一登录入口；仓库现有约 3.0k stars、143 forks、68 issues、5 个 PR 和 1,373 次提交。
+- 🧩 **接入能力**：支持 OpenID Connect (OIDC) Provider、Proxy ForwardAuth 和 LDAP Directory Server，可作为自托管应用的身份认证前端。
+- 🔑 **账户安全**：提供多因素认证、Passkeys 和 Passkey-Only 账户，支持带邮件验证的安全密码重置；用户可自助注册并接受邀请注册。
+- 🎨 **可定制性**：可自定义 Logo、标题、主题色、背景图片和邮件模板，并提供用户与组管理及管理面板。
+- 📦 **数据与部署**：支持 Postgres 或 SQLite 数据库并启用静态加密；推荐通过 `compose.yml` 部署 `voidauth/voidauth:latest`，配套 `postgres:18`，需配置 `APP_URL`、`STORAGE_KEY`、`DB_PASSWORD`、`DB_HOST` 等环境变量。
+- ⚙️ **首次启动**：首次启动后需用 `docker compose logs voidauth` 查找初始管理员密码重置链接，应修改默认用户名或另建个人用户；管理员在 Invitations 页面创建邀请并发送链接来创建用户。
+- 💬 **社区支持**：问题、建议和功能请求通过对应类型的 Issues 提交，帮助与问答使用 Discussions；文档尤其是 OIDC 应用指南鼓励社区贡献并提交 Pull Request。
+- ⚠️ **安全限制**：项目尚未经过安全审计，且大量功能依赖第三方包，原文提示使用风险自负；许可证为 AGPL-3.0。
+
+### [GitHub - Dancode-188/synckit：面向 React、Vue 和 Svelte 的本地优先协作 SDK。开箱即用：富文本、撤销/重做、光标和在线状态。 · GitHub](https://github.com/Dancode-188/synckit)
+
+SyncKit 是面向 React、Vue 和 Svelte 的本地优先协作 SDK，当前 `v0.3.0` 已标记为生产可用；它把离线存储、实时同步、CRDT 协作、富文本、撤销重做、在线状态和光标共享整合为开箱即用方案，并支持自托管与 MIT 许可，目标是让应用用少量代码获得实时协作与离线能力。
+
+- 🚀 **正式发布**：SyncKit 当前版本为 `v0.3.0`，项目标记为生产可用，提供核心 SDK 及 React、Vue、Svelte 适配器；采用 MIT 许可且可自托管，强调避免供应商锁定。
+- ⚡ **包体积**：完整包为 154KB gzipped；`@synckit-js/sdk/lite` 为 46KB gzipped 的轻量版本，偏本地优先基础同步；搭配 React 约 310KB total。
+- 🧩 **冲突解决**：普通文档并发写入采用 Last-Write-Wins（LWW）加向量时钟；文本编辑使用 Fugue CRDT，富文本格式合并使用 Peritext；操作先在设备本地应用并存储，再在联网时同步。
+- 📦 **功能范围**：内置 Fugue 文本 CRDT、Peritext 富文本、跨标签页撤销/重做、在线状态、光标共享、PN-Counter、OR-Set、IndexedDB/OPFS/内存存储，以及基于 BroadcastChannel 的跨标签页同步。
+- 🌐 **框架适配**：官方提供 React hooks、Vue 3 composables、Svelte 5 stores；包含 QuillBinding 以集成 Quill，并提供 Todo、协作编辑器、项目管理等示例应用。
+- 🏢 **多语言服务端**：服务端实现覆盖 Bun + Hono 的 TypeScript、FastAPI 的 Python、Go 和 ASP.NET Core 的 C#，均标记为稳定；同步服务器可选，客户端可离线独立运行。
+- 🛡️ **可靠性与限制**：Fugue/Peritext 处理文本并发，同字段并发写入由 LWW 选定一个结果；算法用 TLA+ 建模检查，覆盖范围以 `protocol/tla` 为准；测试覆盖 TypeScript、Rust、Python、Go、C#，共 2100+ 测试。
+- 📊 **性能基准**：本地操作 < 1ms，单字段更新约 5-20μs；跨标签页同步 < 1ms，网络同步 10-50ms p95；10K 文档约 3MB 内存。这些为项目 README 基准，实际表现取决于场景。
+- 🔍 **生态对比**：对比 Firebase/Supabase，SyncKit 强调无需服务端即可离线使用和自托管；对比 Yjs/Automerge，其差异化是内置富文本、撤销/重做、在线状态、光标和 React/Vue/Svelte 适配，但默认包体积高于 Yjs 核心。
+- 🗓️ **后续计划**：路线图包含原生 Rust 服务端、面向 Node.js/Bun/Electron 的 SQLite 存储、多表关系同步 SQL Sync 和可视化冲突解决界面，均标记为待完成。
+
+### [GitHub - HKUDS/CLI-Anything：CLI-Anything：让所有软件成为智能体原生 -- CLI-Hub：https://clianything.cc/ · GitHub](https://github.com/HKUDS/CLI-Anything)
+
+HKUDS 的 `CLI-Anything` 以 `CLI-Hub` 包管理器和 7 阶段 harness 生成流程，把任意有代码库的软件转成可供 AI 代理调用的 CLI，近期通过公共 registry、`cli-hub-meta-skill`、`SKILL.md` 统一和多平台插件/skill 扩展生态，目标是用结构化命令替代脆弱的 GUI 自动化，让代理直接操作专业软件。
+
+- 🚀 **CLI-Hub 发布**：项目提供 `pip install cli-anything-hub`，通过 `cli-hub list/search/info/install/update/uninstall/launch` 浏览、安装和管理社区 CLI；`v0.2.0` 起支持 `pip`、`npm`、`brew` 及捆绑或系统工具等公共安装来源，并由 `public_registry.json` 支撑，前端区分 `CLI-Anything CLIs` 与 `Public CLIs`。
+- 🧠 **代理自主发现**：`cli-hub-meta-skill` 可通过 `npx skills add HKUDS/CLI-Anything --skill cli-hub-meta-skill -g -y` 安装，面向 OpenClaw、Nanobot、Claude Code、Codex、Reasonix、Antigravity 等 SKILL 兼容代理，使其能检索、安装并读取目标 CLI 的 `SKILL.md` 后执行任务。
+- 🛠️ **7 阶段生成**：`/cli-anything <software-path-or-repo>` 依次完成 Analyze、Design、Implement、Plan Tests、Write Tests、Document、Publish，产出带 Click CLI、REPL、`--json` 输出、撤销/重做和 `setup.py` 的 Python harness；`/cli-anything:refine` 通过差距分析增量扩展覆盖范围。
+- 🧩 **SKILL.md 统一**：所有 `SKILL.md` 统一到顶层 `skills/`，可用 `npx skills add HKUDS/CLI-Anything --skill <skill-name> -g -y` 安装；安装包仍保留 `cli_anything/<software>/skills/SKILL.md` 兼容副本，生成器在 Phase 6.5 从 Click 装饰器、`setup.py` 和 README 提取元数据。
+- 🌐 **多平台接入**：生成入口覆盖 Claude Code 插件市场、Pi 扩展、Cursor 插件、Codex/Hermes/Reasonix skill、OpenCode 实验命令，以及 Goose、Qodercli、OpenClaw、GitHub Copilot CLI 等社区方式；OpenCode 需最新版的 `commands/` 路径，Windows 下 Claude Code 需 Git for Windows 或 WSL 以提供 `bash`/`cygpath`。
+- 🧪 **测试规模**：正文称覆盖 18 个应用并给出 2,461 项测试（1,732 单元 + 579 端到端 + 19 个 Node.js 测试），后附 Test Summary 汇总为 2,464 passed、100% 通过率；单应用如 GIMP 107 项、Blender 208 项、LibreOffice 158 项，包含合成数据单元测试、真实后端 E2E 和 CLI 子进程验证。
+- 🛡️ **近期修复**：公共 registry 持续接纳 ArcGIS Pro、Obsidian Agent CLI、Joplin 等提案，并合并 Rekordbox、Calibre、3MF、MiniMax 等 harness；同时修复 Sketch token 文件路径遍历/符号链接逃逸，XML/SVG/ODF/MLT/MusicXML/CSL 不可信输入改走 `defusedxml`，并改进 Zoom 直接 URL 下载录音和 LibreOffice macOS headless 转换。
+- ⚠️ **使用限制**：生成依赖前沿模型如 Claude Opus 4.6、Claude Sonnet 4.6、GPT-5.4，弱模型可能产出需大量修正的 CLI；流程依赖可分析源码，仅有二进制且需反编译时质量会下降；单次生成未必覆盖全部能力，常需多次 `/refine`，部分平台支持标注为实验或社区。
+
 ### [GitHub - antfu/img-auto-parallax：一个可直接替换 \<img\> 的 WebComponent，直接在设备端为任意照片带来深度与视差效果，让照片栩栩如生。· GitHub](https://github.com/antfu/img-auto-parallax)
 
 antfu 的 img-auto-parallax 提供一个可替换普通 `<img>` 的 WebComponent，通过设备端深度估计和视差渲染让照片产生立体感；它由 Vercel 的 `vgpu` 驱动，强调开箱即用，并以 WebGL 和预编译深度图等方式覆盖不支持 WebGPU 的环境。
