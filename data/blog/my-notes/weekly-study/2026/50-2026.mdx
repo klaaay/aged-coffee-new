@@ -50,6 +50,20 @@ MCP Events 是 Model Context Protocol 的事件扩展，允许 AI 客户端订�
 
 ## 工具
 
+### [Basecoat](https://github.com/hunvreus/basecoat)
+
+Basecoat 是基于 Tailwind CSS 的纯原生 HTML/CSS/JavaScript 组件库，实现了 shadcn/ui 设计系统，无需 React、Radix 或框架运行时依赖即可在任何 Web 技术栈中使用。文档涵盖特性、安装、仓库结构、CSS 架构、JavaScript 生命周期与开发流程。
+
+- 🧩 **定位**：shadcn/ui 设计系统的 vanilla HTML/CSS/JavaScript 实现，面向任意 Web 技术栈，不依赖 React、Radix，也没有框架运行时依赖
+- ✨ **主要特性**：语义化 HTML 优先的组件；Tailwind CSS 4.3+ 源文件与生成的 CSS 包；为需要交互行为的组件提供少量原生 JavaScript；兼容 shadcn/ui 主题并支持深色模式；提供 CDN、npm 和模板三种使用方式；包含 Nunjucks 与 Jinja 模板
+- 🎨 **样式包**：提供 Vega、Nova、Maia、Lyra、Mira、Luma、Sera、Rhea 等独立样式包，Vega 是默认且向后兼容的样式包
+- 📚 **文档与 AI**：官网为 basecoatui.com，安装与定制分别有对应页面；配合 AI 使用时提供可复制的提示词、Markdown 参考和 Basecoat skill 配置
+- 📦 **安装方式**：`npm install basecoat-css`；可导入默认包 `basecoat-css`、指定样式包如 `basecoat-css/nova`，或使用无样式的 `basecoat-css/base` 搭配自定义样式文件
+- 🗂️ **仓库结构**：`dist/` 为生成的包输出，`scripts/` 为构建与生成脚本，`site/` 为 ReallySimpleDocs/Astro 文档站点，`src/` 为包源码（含 css、js、templates），`templates/` 为生成的包模板输出
+- 🧱 **CSS 架构**：把结构与样式分离，`src/css/base/base.css` 存放共享 token 与语义工具类，`components/*.css` 负责组件布局、结构、可访问性选择器与行为挂钩，`styles/*.css` 负责颜色、圆角、阴影、字体、间距、变体和状态等视觉样式；入口文件由 `scripts/generate-css-entrypoints.js` 与构建脚本生成，并提交入库以便透明审阅和包导入
+- ⚙️ **JavaScript 生命周期**：`window.basecoat.init(name)` 初始化单个组件，`initAll()` 初始化全部未初始化组件，`init(name, { force: true })` 与 `initAll({ force: true })` 销毁并重新初始化（用于框架或导航库从缓存恢复已初始化 DOM 的场景，会重置菜单、焦点等瞬态状态），`refresh(element)` 让已初始化组件重扫动态子节点，`deferMutations()` 在库更新并稳定 DOM 期间暂缓自动初始化与清理，每次调用返回可重复调用的释放函数，最后一个租约释放时清理已脱离文档的组件并初始化新增组件；组件通过内部 destroy 钩子在根节点移除时清理监听器
+- 🛠️ **开发流程**：分别安装依赖（`npm i` 与 `npm --prefix site i`），`npm run docs:dev` 运行文档站点，`npm run build` 构建包资源，`npm run docs:build` 构建静态文档站；执行一次 `npx playwright install` 后，可用 `npm run build && npm run check:browser` 在 Chromium、Firefox、WebKit 中检查组件交互，也可在 Data Table 文档页运行 DOM 更新基准比较构建间的样式重算
+
 ### [GitHub - voidauth/voidauth：为你的自托管宇宙提供单点登录 · GitHub](https://github.com/voidauth/voidauth/)
 
 VoidAuth 是一个面向自托管应用的开源 SSO 认证与用户管理提供方，提供 OIDC、Proxy ForwardAuth、LDAP 等接入方式，并内置 Passkeys、多因素认证、邀请注册和可定制界面；项目通过 Docker Compose 快速部署，旨在为自托管环境提供统一认证入口。
@@ -148,7 +162,3 @@ Hono 发布 v5.0.0 重大版本，核心是显著减小包体积并强化 agent-
 - 🛡️ **更安全默认**：`c.req.json()` 返回 `unknown` 而非 `any`；无 key 的 `c.req.query()` 和 `c.req.queries()` 可能返回 `undefined`；`c.json()` 对 `undefined` 等不可 JSON 序列化值抛出 `TypeError`，与 `Response.json()` 一致；handler/middleware 抛出的非 `Error` 值现在进入 `onError`；签名 cookie 的签名包含 cookie 名，v4 签发的签名 cookie 在 v5 验证失败，应用需重新设置。
 - 🔄 **路由与类型**：所有路由器的通配符匹配现在一致：段末的 `*` 是通配符且可匹配空内容，段中间的 `*`（如 `/x*y`）不是通配符，通配符后紧跟可选参数（如 `/files/*/:name?`）不再支持。`c.executionCtx.access` 在 Cloudflare Workers 上新增类型，用于 Cloudflare Access 认证请求；新增 Ant 运行时适配器 `@hono/ant`。
 - ⚠️ **废弃与支持**：`app.fire()`、`app.mount()`、`req.matchedRoutes`、`req.routePath` 等废弃 API 被移除，完整替代项见迁移指南；Hono v4 仅接收安全修复至 2027 年 4 月底并从 v4 分支发布，新功能和其他修复进入 v5，建议尽快升级。
-
-## 设计
-
-## 其他
