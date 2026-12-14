@@ -114,6 +114,13 @@ const rawSubscriptions: RawSubscriptionItem[] = [
     extra: '每月自动续订',
   },
   {
+    name: 'Apple Developer Program',
+    yearly: 688,
+    expiry: '2027-12-14',
+    category: 'productivity',
+    extra: '每年自动续订',
+  },
+  {
     name: '夸克网盘 VIP',
     yearly: 198,
     expiry: '2027-08-14',
