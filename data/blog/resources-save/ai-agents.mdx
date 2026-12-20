@@ -29,6 +29,12 @@ Prime Agent 是 Prime Intellect 开源的编程与研究代理，面向通用且
 - 支持多模型与多提供商，不局限于单一模型生态。
 - 强调把外部能力接进 agent：MCP server、REST API、本地文件系统和工作区技能都能纳入统一工作流。
 
+[Cloudflare OS - 企业 AI 工作空间](https://github.com/cloudflare/cloudflare-os)
+
+Cloudflare 开源的企业 AI 工作平台，集成了可接入企业知识的通用 Agent，以及由 Agent 生成的小型应用（Gadgets）。这些应用在独立沙箱内运行，可以分享给同事协作。
+
+Gatekeepers 为 Agent 和应用限定外部资源的访问范围、记录操作，并将需要审批的操作先模拟、再交由用户批量确认。平台基于 Cloudflare Workers，也可以用 workerd 自托管。
+
 [Auto-Claude](https://github.com/AndyMik90/Auto-Claude)
 
 一个能够自主规划、构建和验证软件的多智能体编码框架。它提供了跨平台的桌面应用程序下载、详细的功能特性说明、使用指南、安全模型以及开发与贡献信息。
@@ -99,6 +105,10 @@ GOD 是一个面向 Agent 社会的实时控制台，用来观察、回放和干
 - 使用条件：需要 macOS、完整 Xcode、Python、Node.js / npm 和 USB 连接的 iPhone；首次使用需在手机上安装、签名并启动 WDA Runner，完成设备信任与开发者模式配置。
 - 使用统计：默认插件会发送匿名使用统计，可通过 `IPHONE_USE_ANALYTICS=0` 或 `DO_NOT_TRACK=1` 关闭；WorkBuddy 和豆包工作适配版默认关闭。
 
+[Phone Harness - 让 Agent 操作 iPhone 和 Android](https://github.com/phone-harness/phone-harness)
+
+Phone Harness 提供 CLI 和 Python 辅助函数，让 Agent 读取手机屏幕并执行点击、滚动、输入等操作。可通过 macOS 的「iPhone 镜像」连接 iPhone，或通过 ADB 连接 Android，用于验证移动端应用流程。项目也提供云设备接入。
+
 [Browser Harness](https://github.com/browser-use/browser-harness)  
 Browser Harness 是一个基于 Chrome DevTools Protocol 的浏览器操作 harness。它把浏览器控制能力暴露给 LLM，并允许 Agent 在任务中补写缺失 helper，适合研究浏览器自动化、网页操作 Agent 和可自愈 harness。
 
@@ -125,6 +135,12 @@ Harness Anything 是一个面向 AI Agent 的桌面软件控制工具集，把 W
 [UI-TARS-desktop](https://github.com/bytedance/UI-TARS-desktop)
 
 这是一个基于 UI-TARS 的图形用户界面代理应用程序，让您可以通过自然语言来控制您的计算机。
+
+[Freefall - 语音驱动的桌面操作 Agent](https://github.com/walidboulanouar/freefall)
+
+Freefall 是一个开源桌面 Agent，实时接收语音和屏幕画面，可以在用户说话时开始执行点击、滚动等界面操作。支持 OpenAI、Anthropic、Gemini、OpenRouter 和通过 Ollama 运行的本地模型，也可以先在试运行模式中预览操作位置。
+
+桌面版支持 Apple Silicon 芯片的 Mac（macOS 14 及以上），Windows 和 Linux 版本处于预览阶段。
 
 [Open-AutoGLM](https://github.com/zai-org/Open-AutoGLM)
 

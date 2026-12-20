@@ -125,6 +125,12 @@ AI Blueprint 是一套面向 Codex 和 Claude Code 的可安装工作流模板�
 - 对 Codex 使用 `.agents/skills`，对 Claude Code 使用 `.claude/skills`；可通过 `npx create-ai-blueprint@latest` 按需安装对应适配层。
 - 适合放在 `AI DevTools` 的“工作流与测试”：它提供的是带人工把关的 AI 开发流程，而非单个模型、提示词或 Agent 应用。
 
+[AI-DLC Workflows - AI 驱动的软件开发生命周期](https://github.com/awslabs/aidlc-workflows)
+
+AWS Labs 开源的一套 AI 编程工作流，覆盖需求、设计、实现、测试和运维。它会根据任务选择流程，记录决策和审查证据，在关键阶段等待人工批准，并保存状态以便跨会话继续。
+
+同一套工作流核心可接入 Claude Code、Codex CLI、Kiro、Cursor、OpenCode 和 GitHub Copilot。
+
 [agent-orchestrator](https://github.com/ComposioHQ/agent-orchestrator)
 Agent Orchestrator 是一个面向并行 AI 编码代理的编排层，重点解决“多个 agent 同时在同一代码库里工作”时的分支隔离、任务分发、CI 回路和 review 回路问题。它给每个 agent 分配独立 git worktree、分支和 PR，再用统一面板跟踪状态。
 
