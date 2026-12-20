@@ -12,6 +12,33 @@ summary: ''
 
 ## 技术
 
+### [如何用属性替换 CSS 选择器，将移动端 INP 提升 20 – Performance @ Shopify](https://performance.shopify.com/blogs/blog/how-swapping-a-css-selector-for-an-attribute-improved-mobile-inp-by-20?ref=tailwindweekly.com)
+
+一家约 9,000 个元素的 Shopify 店铺发现，移动筛选抽屉中一个带尾部 `*` 的 `:has()` 规则与多个 body 锚定规则组合后，会让 Chromium 在每次点击时重算近全页样式。店铺改用由状态变更代码写入祖先属性的方案，在保持粗体标签标题效果的同时，将移动端 Collection 页 INP p75 改善 20%、Search 页改善 23%，并说明浏览器如何决定 `:has()` 变更后的重样式范围以及何时应改用邻居选择器、平台状态或显式属性。
+
+- 🐛 **性能问题**：移动筛选抽屉点击约占集合页移动交互的五分之一，34% 超过 200 ms；RUM p75 显示，抽屉点击的展示延迟为 123 ms，约为处理时间 42 ms 的三倍。实验室中一次变更重算约 7,700/9,300 个元素，修复后为 327 个，约 24 倍；高展示延迟、快速处理器和 LoAF 中几乎无脚本是渲染工作的信号。
+- 🧩 **昂贵选择器**：问题规则 `.tab:has(.category-item.active) > .tab-header, .tab:has(.category-item.active) > .tab-header *` 只为一个粗体标签标题；末尾 `*` 使 Chromium 的共享重样式列表扩展为“所有元素”，而浏览器会从变更元素向上重新检查相关 `:has()` 锚点且不验证匹配是否真的翻转。
+- 🧠 **引擎差异**：Chrome/Chromium 会重新检查变更上方的每个 `:has()` 锚点，即使其条件未提及该变更，并把锚点内部目标的规则合并为按 `:has` 伪类而非按规则键控的共享集合；Safari 按规则形状找到最外层匹配祖先并限定范围，无法限定表单时回退整个文档；Firefox 按类、id、属性、状态等维护依赖映射，并在复合选择器匹配未变化时忽略。三者都不会先确认 `:has()` 整体结果是否翻转再重样式目标。
+- 🔄 **抽屉触发链**：打开抽屉会切换 `open` 属性，命中 `body:has(theme-drawer[open])` 等三个 body 锚定规则；每次选择又用 `innerHTML` 重渲染菜单，使变更向上遍历树并到达这些锚点。去掉尾部 `*` 或 body 规则后，同样点击只触及 327 个元素，粗体标题效果不变。
+- 📈 **线上收益**：部署前 7 天与后 7 天对比（排除部署日）：Collection INP p75 从 360 ms 降至 288 ms（-20%），Search INP p75 从 344 ms 降至 264 ms（-23%），抽屉点击展示延迟 p75 从 123 ms 降至 75 ms（-39%），处理时间从 42 ms 升至 57 ms（+15 ms）。
+- 🧪 **替代模式**：按顺序判断：邻居能承载时用兄弟选择器，如 `input:checked + label` 且无需 JavaScript；平台已有状态可承载时用 `:focus-within`、`:empty`、`details[open]`、`:checked`；否则由状态变更代码把状态写为祖先属性。商店采用四行 `change` 处理器写属性，规则不再是 `:has()`，不进入共享列表，B2 演示处理器处理时间为 0 ms。
+- ⚙️ **使用建议**：优先写样式化锚点自身的规则，并把锚点限制在同时包含条件和目标的最小元素；警惕 `body`、`html`、`main` 或页面包装器经 `:has()` 样式化内部，避免尾部 `*`，避免让 `.active`、`.selected`、`.open` 等通用状态类进入条件，并合并统计全局 `:has()` 规则。用 DevTools Performance 的 `Recalculate Style` 查看 `Elements affected`，Safari Timelines 和 Firefox Profiler 也可观察；目标不是禁用 `:has()`，小锚点作用域规则仍可用。
+- 📊 **跨引擎测量**：20,000 个内联样式链接的基准中（Chromium 158、WebKit 27.2、Firefox 159），`main:has(.promo) .nav-link` 在匹配已为真和真正翻转时分别耗时：Chromium 10.3/10.6 ms、WebKit 26.6/26.2 ms、Firefox 23.4/23.8 ms；若规则只样式化锚点自身则分别为 0.24/0.28/0.70 ms。Chromium 还会因仅由不同规则 `.c:has(.d)` 提及的 `d` 变化重样式这 20,000 个链接（10.3 ms，另两引擎≈0），移除大规则后≈0；约 24,000 元素演示中，点击后帧耗时 Chromium 为 168 ms（`:has()`）对 6 ms（修复），WebKit 6/6 ms，Firefox 13/14 ms。文章指出这不是对 Chrome 的最终判决，Blink 自 2022 年已交付专门 `:has()` 机制并持续修复。
+- 🎯 **结论**：标准只定义 `:has()` 匹配什么，不规定变更后重样式多少，该部分由各引擎决定；成本来自被触及的页面范围，而非 CSS 或 JavaScript 本身。保留 `:has()`，但不要用它询问代码已经知道的状态或邻居可表达的关系，并为其可能持续执行的重新检查做预算。
+
+### [在 Django 中实现实时聊天，无需 Channels | Andros Fenollosa](https://en.andros.dev/blog/877489ba/a-real-time-chat-in-django-without-channels/)
+
+`django-asgi-realtime` 是一体化的 Django 实时通信包，目标是无需 Channels、Daphne、独立 `routing.py` 或 Redis 即可使用 WebSocket，并利用 Django 与 Python 的新特性降低资源占用。文章以带私信、在线状态和房间的实时聊天为例，展示了从安装配置、Topic 授权与消息校验、前端 `realtime.js` 到私有房间设计的完整用法，说明以 Topic 为中心即可实现消息隔离、在线状态、断线重连和遗漏消息恢复。
+
+- 🚀 **项目发布**：发布一体化 Django 实时包 `django-asgi-realtime`，目标是无需 Channels、Daphne、Redis 和独立 `routing.py` 即可使用 WebSocket；文章称其利用 Django 与 Python 的新特性，资源占用低于官方栈。它已用于作者博客，并自 Django LiveView 3.0.0 起成为其基础，作者承诺长期维护。
+- 🧩 **Topic 机制**：实时能力围绕 Topic 组织，Topic 在任意应用的 `realtime.py` 中通过 `@register` 声明，`pattern` 复用 URL 转换器，如 `chat:<slug:room>`。`authorize()` 默认拒绝，示例仅允许已登录用户进入指定房间；`receive()` 校验文本并调用 `self.broadcast()`，后者只发给该 Topic 的订阅者。单个 WebSocket 连接最多可同时订阅 100 个 Topic，`presence = True` 会跟踪加入和离开。
+- ⚙️ **发布订阅后端**：默认的发布/订阅后端位于内存中，示例将其改为 `SQLitePubSub`，位置为 `BASE_DIR / "pubsub.sqlite3"`；该后端既向订阅连接分发消息，也保留历史供断线恢复。`pubsub.sqlite3` 首次使用时自动创建，无需 `migrate`，应加入 `.gitignore`；文档还支持 PostgreSQL 和 Redis 后端。
+- 🌐 **客户端能力**：`realtime.js` 随包提供且无 npm 依赖，通过 `new Realtime('/realtime/')` 连接并调用 `subscribe(topic, handlers)` 和 `chat.publish(data)`。它负责指数退避加抖动的重连、按最后消息 ID 补发遗漏消息、无法补齐时触发 `onGap`、心跳检测、请求与响应匹配以及在线列表维护；连接状态和发布被拒错误也可监听和处理。
+- 🛡️ **私有房间**：私有会话同样是 Topic，命名为 `private:<int:first>:<int:second>`，两人的用户 ID 排序后会计算出相同名称；`authorize()` 只允许 ID 匹配这两位的已登录用户进入，其他用户即使知道 Topic 名也无法加入。私有 Topic 继承 `ChatRoom`，复用消息校验、广播和 presence 逻辑，前端代码无需改变。
+- 📦 **安装配置**：需要 Python 3.12+、Django 6.1+ 和 `django-asgi-realtime` 1.2.0+；安装 `django-asgi-realtime[server]` 会带入 Uvicorn，使 `runserver` 可直接服务 WebSocket。配置时需将 `django_asgi_realtime` 放在 `django.contrib.staticfiles` 之前，并在 `asgi.py` 使用库提供的 `get_asgi_application()`；WebSocket 端点作为普通路由注册为 `/realtime/`。
+- 🧪 **演示验证**：示例用 `ana`、`bob`、`eva` 三个用户验证：同一房间消息即时互通，不同房间因 Topic 不同而完全隔离，关闭窗口会从在线列表消失；停止并重启服务器后不刷新页面，客户端会自动重连并恢复遗漏消息。服务端以会话中的 `user.get_username()` 设置发送者名称，客户端不能伪造身份。
+- 💡 **扩展与迁移**：文档还涵盖从视图、命令或任务直接 `publish()`、消息恢复、PostgreSQL/Redis 后端、按连接限制、监控与信号，以及与 Channels 共存以支持逐步迁移；完整聊天代码位于 `django-asgi-realtime-demo-chat`。
+
 ### [Next.js 如何通过每个版本让你的应用更安全、更快、更好](https://nextjs.org/blog/how-nextjs-makes-your-apps-safer-faster-and-better-with-every-release)
 
 Next.js 认为，框架的价值不再只是提供初始抽象和样板代码，而在于让生产应用在每个版本中都更安全、更快、更好。为此，团队重点投入安全审计、性能基准测试和编码智能体评估，并推出 Release Safety Net 自动化的金丝雀基准测试和发布门禁系统，以便在稳定版发布前主动发现回归，同时持续改善智能体构建应用的实际体验。
@@ -54,7 +81,7 @@ Next.js 认为，框架的价值不再只是提供初始抽象和样板代码，
 - 🧭 **选择依据**：加入 `startTransition` 前应先查看 INP 阶段：若主要耗时在处理阶段且组件代码出现在 LoAF 脚本归因中，应使用 transition 或 `useDeferredValue`；若长帧主要来自样式、布局或大提交，应缩小 DOM。React 轨道中的 `Remaining Effects` 与 `Update Blocked` 表示当前更新在等待上一次提交的副作用，而这笔成本可能落在下一次交互上。
 - 📝 **适用限制**：结论来自单个合成页面、单一浏览器和单台机器，使用 CPU 限速与 DevTools Protocol 合成按键；手机降速未必均匀，Event Timing 以 8 ms 取整且不记录 16 ms 以下条目，120 ms 输入间隔会显著影响丢弃工作和最差按键，批次间绝对值可波动约三分之一，因此应重点参考模式间的差距而非绝对数字。
 
-### [为什么AI不擅长前端 · 2026年4月12日](https://nerdy.dev/why-ai-sucks-at-front-end)
+### [为什么 AI 不擅长前端 · 2026 年 4 月 12 日](https://nerdy.dev/why-ai-sucks-at-front-end)
 
 前端工程师 Adam Argyle 在《Why AI Sucks At Front End》一文中系统梳理了 LLM 在前端开发中的真实能力边界：它擅长脚手架搭建、design token 迁移、功能清单这类模式化且乏味的重复劳动，但在定制交互、布局计算、复杂状态、无障碍与性能上频繁翻车；文章从训练数据陈旧、模型无法真正“看见”渲染结果、不理解架构决策背后的原因、无法控制浏览器运行环境四个方面解释成因，并指出浏览器版本与用户行为本身就是一个不断变化的靶子，LLM 只在“人类主流”的常规行为范围内才真正有用。
 
@@ -71,6 +98,66 @@ Next.js 认为，框架的价值不再只是提供初始抽象和样板代码，
 - 💡 **人类是移动的靶子**：用户会切换视口、主题偏好、设备、浏览器、浏览器版本和输入方式，这不是可被学习的静态模式；在“人类主流”的行为、偏好和预期范围内 LLM 确实有用，但更个性化的需求范围仍将长期超出其输出模式。
 
 ## 工具
+
+### [x18n：经过检查与维护的 i18n 文件](https://x18n.dev/)
+
+x18n 是一款围绕多语言（i18n）文件维护的工具，会读取项目的 locale 文件和翻译调用，报告缺失、未使用和损坏的 key，并在不破坏文件格式的前提下修改 locale 文件，面向开发者、CI 和编码代理。它支持 CLI、交互式 UI 和 VS Code，使用同一套配置与检查；它可从项目依赖中自动检测 i18n 库并定位 locale 文件，无需配置即可启动。
+
+- 🚀 **工具定位**：x18n 读取 locale 文件与项目中的 translate 调用，报告缺失、未使用和损坏的 key，并可修改 locale 文件而不破坏其格式，服务于人工维护、CI 与编码代理。
+- ⚙️ **零配置启动**：在项目根目录运行即可，无需配置：它从依赖中检测 i18n 库并自动查找 locale 文件；`x18n init` 会根据检测到的预设和 locale 文件写出 `x18n.config.ts`。
+- ✅ **检查与状态**：`x18n` 显示项目状态，包括各语言覆盖率以及资源、key 和调用次数；`x18n check` 检查缺失、未使用和损坏的 key，类似 `tsc --noEmit`，遇到错误时退出码为 1；所有命令都提供 JSON 输出。
+- 🔧 **键查询与重命名**：`x18n get` 查看某个 key 在所有语言中的值及代码使用位置；`x18n search` 根据应用展示的文本反查 key；`x18n rename` 在所有语言和所有调用处同步重命名，加 `--dry-run` 可先查看 diff 而不写入。
+- 🌐 **浏览器 UI 与 MCP**：`x18n ui` 在浏览器中以表格浏览并编辑所有 key，入口带有 auth code 或 OTP 链接；同时在同一端口的 `/__mcp` 提供 MCP 服务与 Bearer token，供代理使用。
+- 🎨 **VS Code 集成**：在编辑器中直接以翻译文本替代 key 显示，支持跳转定义、查找引用，并可跨代码和所有 locale 文件重命名。
+- 🧩 **预设与插件**：为 i18n-ally 支持的每个框架提供预设，从依赖自动检测，包括 `vue-i18n`、`i18next`、`next-intl`、`ngx-translate`、Laravel、Rails、Flutter 及其他 21 个；可通过 YAML 文件或类型化 TypeScript 插件新增库、文件格式或检查。
+- 🔄 **从 i18n-ally 迁移**：`x18n migrate i18n-ally` 可将原有设置和自定义框架转换为 x18n 配置。
+
+### [Pele · 以可主题化 SVG 呈现的 Mermaid 图表](https://pele.run/)
+
+Pele 是一个轻量级开源库，可将 Mermaid 语法渲染为 SVG，并通过 CSS 变量控制主题。它面向 Obsidian 的快速渲染与主题匹配需求而开发，支持 Mermaid 12.1.0 内置的全部图表类型，并以零直接依赖、更小体积和更快渲染作为与 Mermaid.js 的核心差异，采用 MIT 许可证。
+
+- 🚀 **开源项目**：Pele 是轻量级开源库，可将 Mermaid 图表渲染为 SVG；项目为 Obsidian 快速渲染并匹配主题而开发，名称取自火山与火之女神 Pele，使用 MIT 许可证。
+- 🧩 **渲染 API**：安装 `pele` 后，将 Mermaid 语法传给 `render()`，从返回对象中取 `svg` 并插入页面；示例为 `const { svg } = render(...)` 后写入 `innerHTML`。
+- 🎨 **CSS 主题**：使用 `--pele-bg`、`--pele-fg`、`--pele-line` 等 CSS 变量设置颜色和字体，颜色变化无需重新渲染即可生效。
+- ⚡ **性能对比**：原文称其零依赖、体积比 Mermaid.js 小 6 倍、最高快 500 倍；对比表列出 gzip 体积 230 kB 对 1.6 MB、渲染耗时 0.05–0.3 ms 对 6–82 ms、直接依赖 0 对 23。
+- 📦 **Mermaid 兼容**：支持 Mermaid 12.1.0 内置的全部图表类型，并提供兼容性页面用于比较语法、布局和功能。
+- 📱 **小屏适配**：在小屏幕上会调整布局，而不是仅缩放图表，以改善可读性。
+
+### [GitHub - humanwhocodes/ico-to-png：一个将 ICO 图像转换为 PNG 的工具 · GitHub](https://github.com/humanwhocodes/ico-to-png/)
+
+`@humanwhocodes/ico-to-png` 是一个零依赖的 JavaScript 工具包，用于解析 ICO 文件、提取其中嵌入的多分辨率图像，并在需要时将 BMP 图像转换为 PNG。它通过 `Uint8Array` 处理二进制数据，支持透明通道和多种 BMP 位深，适合处理 `favicon.ico` 等图标资源。
+
+- 🚀 **包与安装**：项目以 npm 包 `@humanwhocodes/ico-to-png` 提供，安装命令为 `npm install @humanwhocodes/ico-to-png`，采用 Apache-2.0 许可证，所有逻辑使用纯 JavaScript 和 `Uint8Array` 实现，零依赖。
+- 🧩 **提取全部图像**：`extractImages(icoData)` 从 ICO 数据中提取所有内嵌图像，返回对象数组，每项包含 `data`、`width`、`height`、`bpp` 和 `type`，其中 `type` 为 `bmp` 或 `png`，可处理包含多个分辨率图像的 ICO 文件。
+- 🔄 **转换为 PNG**：`convertToPng(imageData, width, height)` 返回 PNG 格式的 `Uint8Array`；如果原图已经是 PNG 则直接返回，如果是 BMP 则转换为 PNG 并处理透明信息。
+- 🎯 **批量与最大图接口**：`extractImagesAsPng(icoData)` 确保所有提取结果都是 PNG；`extractLargestImage(icoData)` 以原始格式返回最大图像；`extractLargestImageAsPng(icoData)` 则将最大图像转换为 PNG。
+- ⚙️ **BMP 与透明支持**：完整支持 1 位、4 位、8 位、24 位和 32 位 BMP 图像，能够正确处理 alpha 通道和 AND mask，并可将内嵌 PNG 原样返回以提高效率。
+- ⚠️ **bpp 值限制**：使用 `extractImagesAsPng()` 时，由 BMP 转换而来的 PNG 的 `bpp` 反映转换后的 PNG 数据，例如 RGBA PNG 为 `bpp = 32`，可能不再等于原始 ICO 条目头中的 `bpp`，调用方不应依赖其保留 ICO 头数值。
+
+### [GitHub - paper-design/shaders：可从 npm 安装或在 Paper 中设计的零依赖 canvas 着色器 · GitHub](https://github.com/paper-design/shaders)
+
+Paper Shaders 是 Lost Coast Labs 开源的零依赖 HTML canvas 着色器库，可在 npm 安装或在 Paper 中可视化设计，并提供 React 与原生 JS 版本，用于网站背景纹理、形状和文字遮罩等场景。其核心是将常用着色器做成轻量、可动画、可高度定制的组件，并允许把设计结果导出为可运行于任意代码库的轻量代码。
+
+- 🎨 **产品定位**：Paper Shaders 提供零依赖 HTML canvas 着色器，可在 npm 安装或在 Paper 中设计，用于网站背景纹理以及形状、文字遮罩，支持开启动画或保持静态并可高度定制。
+- 📦 **安装与框架**：React 使用 `@paper-design/shaders-react`，原生 JS 使用 `@paper-design/shaders`，需固定依赖版本，因为 0.0.x 版本可能包含破坏性变更；Vue 等其他框架计划未来接受社区 PR。
+- 🧩 **组件示例**：README 展示 `MeshGradient` 与 `DotOrbit`，可通过 `colors`、`distortion`、`swirl`、`speed`、`colorBack`、`scale` 等属性在代码中配置，也可在 Paper 中设计。
+- ⚡ **设计目标**：让设计师以可视化方式使用常见着色器，并把成果直接导出为可在任意代码库运行的轻量代码；同时强调最大性能、视觉质量、易用抽象和广泛的浏览器与设备支持。
+- 🛠️ **构建发布**：仓库使用 Bun 管理 monorepo，手动提升版本号后在顶层运行 `bun run build` 构建各包，运行 `bun run publish-all` 发布，`bun run publish-all-test` 可用于试运行。
+- ✅ **许可使用**：项目采用 Apache 2.0，可用于商业网站、应用、游戏、视频、原型和内部工具等最终产品且无需可见署名；若作为其他着色器库、插件或工具的一部分再分发，需保留 LICENSE 与 NOTICE 文件。
+- 📈 **社区数据**：仓库当前显示约 4.2k stars、199 forks、13 watchers 和 397 次提交，主题包括 React、shaders 与 WebGL。
+
+### [GitHub - bhouston/hdrify：读写HDR、EXR和UltraHDR JPG（增益图），包含色调映射和色彩空间支持 · GitHub](https://github.com/bhouston/hdrify)
+
+HDRify 是一个纯 JavaScript 的开源图像编解码库，面向 HDR、EXR 与带增益图的 Ultra HDR JPEG，提供读写、色调映射和色彩空间转换能力，无需原生绑定即可在 Node.js、浏览器和 Web Worker 中运行，并配套 CLI、React 组件与 VS Code 扩展。
+
+- 🚀 **核心发布**：HDRify 以 MIT 许可开源，可读写 Radiance HDR、OpenEXR、JPEG XL 以及 JPEG/R（Ultra HDR）增益图格式，并提供统一的浮点 RGBA 图像表示。
+- 🧩 **统一读写模型**：所有读取器返回共享的 `HdrifyImage`（浮点 RGBA 像素），所有写入器接收该对象，因此格式转换只需一次读取加一次写入。
+- ⚡ **压缩与增益图**：支持所有主要 EXR 压缩格式，以及 Adobe 与 Ultra HDR Gain Maps；同时提供缩放、翻转和色彩空间转换。
+- 🎨 **内置色调映射**：内置 ACES、AgX、Khronos Neutral 和 Reinhard 四种色调映射器，并支持 `rec2020`、`srgb` 等色彩空间。
+- 📦 **多形态交付**：仓库包含 `hdrify` 主库、`hdrify-cli`、`hdrify-react` 和 `hdrify-vscode-extension` 四个包，覆盖库、命令行、React 查看器及 VS Code/Cursor 插件。
+- 🛠️ **使用示例**：在 Node.js 中可用 `readExr` 读取 EXR 后通过 `writeHdr` 输出 Radiance HDR；CLI 可执行 `hdrify convert input.exr output.jpg`；React 端提供 `ImageViewer` 组件。
+- 🌐 **跨环境运行**：纯 JavaScript 实现且无原生绑定，支持 Node.js、浏览器和 Web Workers，并提供完整 TypeScript 类型支持。
+- 📚 **文档与生态**：提供独立文档站、API 参考与入门指南；实现参考了 Three.js、Gainmap.js 和 OpenEXR 项目，作者为 Ben Houston，由 Land of Assets 赞助。
 
 ### [全局虚拟存储 | pnpm](https://pnpm.io/global-virtual-store)
 
@@ -105,9 +192,37 @@ pnpm 引入全局虚拟存储（`virtualStoreType: global`），将原本分散�
 - 🏢 **企业策略继续生效**：组织管理 Edge 时，现有 Web 应用策略仍然适用，例如 `WebAppInstallByUserEnabled` 可完全关闭用户发起的 Web 应用安装。
 - 🎯 **文章结语**：文章鼓励用户留意常用 Web 应用中的新安装体验，并邀请 Web 开发者尝试 Web Install API 并反馈意见。
 
-## 设计
-
 ## 其他
+
+### [为赢而战](https://dubroy.com/blog/playing-to-win/)
+
+文章从作者每周一固定的业余足球赛切入，借“高位逼抢”与“收缩防守”两种策略的对比，引出肯特·贝克（Kent Beck）在《解析极限编程》初版中提出的“为赢而战”与“为不输而战”的概念。作者认为，软件开发和公共政策中大量存在“为不输而战”的行为——写文档、开会、照章办事，目的不是真正解决问题，而是事后能推卸责任；即便是业余球场上无人“管理形象”，也常出现领先时反而想改打保守战术的现象。作者判断这更像一种认知捷径：以为只要阻止坏事发生就万事大吉，但他认为“为赢而战”更有效，代价是需要勇气冒险、逆常规而行、甚至可能显得很蠢，不过也更有乐趣。
+
+- ⚽ **球场情境**：作者每周一晚 9 点与同一群朋友踢野球，比赛和打法每次都不同，取决于到场的人、分队情况以及当晚谁状态好。
+- 🛡️ **两种防守战术**：安全选项是退守本方半场，等对方把球带到中线再压迫；激进选项是“高位逼抢”，在对方半场抢回球权，成功则逼近对方球门且对方多人失位，失败则自己失位、被对方反击。
+- ⚡ **作者偏好高位逼抢**：高位逼抢奏效时“特别好玩”；但常有这样的情况——球队靠这套打法 2-0、4-2、6-3 领先，一旦对方进球，就有人喊“防守收紧点”，作者觉得荒谬：策略有效、正在赢球，为何要改？
+- 🏀 **贝克引用伍登执教的加州大学洛杉矶分校篮球队**：球队通常大胜对手，即便比赛胶着到最后几分钟，也笃定自己会赢——因为赢过太多次，所以放松、照该做的做，然后又赢了；差别就在于“为赢而战”和“为不输而战”。
+- 📄 **软件开发中的“为不输而战”**：作者观察到的多数软件开发都是“为不输而战”——大量文档、大量会议，人人“照本宣科”开发，不是因为说得通，而是为了最后能说自己没错、只是遵循了流程。
+- 🏢 **现象无处不在**：大公司里常见（如“没人因为买 IBM 而被炒鱿鱼”的说法），公共政策中也常见——人们更想被看到在做事，而非真正想解决问题。
+- 🧠 **作者认为根源更深**：作者推断这不只是管理工作表象或自保——野球场上没人搞“形象管理”或推卸责任，所以他判断这更像一种认知捷径：只要能阻止坏事发生，一切就都会好。
+- ❓ **效果存疑**：作者自问这种做法是否有效，回答是“也许，有时候”。
+- 🎯 **作者立场**：他恰好认为“为赢而战”更有效，当然也更难——需要勇气把自己置于风险中、违背常规智慧、过程中可能显得很蠢，但也好玩得多。
+
+以上均为文中作者的观点与自述，属于个人经验与判断，并非经证实的事实结论。
+
+### [求职时要避免的 6 个错误](https://www.elenaverna.com/p/6-mistakes-to-avoid-when-searching)
+
+Elena Verna 根据个人职业经历，总结求职过程中应避免的六个错误：不要因口头晋升承诺接受低一级职位，不要在缺乏权限时承担指标，不要跳过与未来直属团队见面，不要只做单向面试而忽略对公司的反向背调，不要把私营公司期权当成确定的总薪酬，也不要在签约前忽视限制外部活动的条款。她进一步指出，真正的议价杠杆来自两次求职之间的积累，也就是多元化收入和独立于雇主的个人信誉，最终目标不是不存在的职业安全感，而是随时说「不」的能力。
+
+- 🎯 **前提与边界**：作者强调，对工作挑剔是一种奢侈；人生有些阶段需要的是薪水，而不是职业战略，接受不理想的工作在特定处境下可能是正确决定，任何职业建议都不应让人因此自责。
+- ⚠️ **晋升承诺**：不要因为「一年内甚至几个月内升到目标职级」的口头承诺而接受低一级的 offer。业务优先级会变，做出承诺的人可能已离职，公司也可能启用新的职级体系或冻结晋升，而入职后的重新议价能力远低于招聘阶段。
+- 🛠️ **权责匹配**：警惕承担指标却没有对应的预算、人才和决策权，事事都要说服其他团队排优先级。面试时应主动追问：能独立做哪些决定、拥有什么资源、资源由谁控制、与其他职能负责人意见冲突时如何处理，以及组织是否真的认可你被授予的职责范围。
+- 🧭 **见到真实团队**：招聘流程常聚焦于你能交付什么，例如 90 天计划、如何让转化率翻倍、如何做到 1 亿美元 ARR，却漏掉未来直属下属或同组同事。作者如今坚持在接 offer 前与这些人进行几场 30 分钟对话，因为面试已经安排了 6 轮和复杂作业，不该挤不出这点时间。
+- 🔍 **反向背景调查**：公司会调查你的前同事，你也应主动联系离职员工、创始人在前公司的同事、未来老板的下属；如果该职位是接替他人，尽量直接联系前任。同一职位几年内换过多任尤其需要查证；如果 3 到 4 人独立描述了相同的失调现象，就值得认真对待，但对单个人的经历也要保留判断。
+- 📊 **私营公司期权**：现金是可用的钱，私营公司期权则高度不确定：未来稀释、清算优先权、退出价格、能否真正卖出都会影响最终所得，最新估值不等于你的行权价值，「明年 IPO 全部变现」不可信。建议按期权价值归零后仍财务舒适来评估 offer，关注短至 30 天的 exercise window，并询问公司是否有 secondaries（老股转让）等变现记录。
+- 📝 **合同中的副业限制**：全职合同默认常禁止外部专业活动，但只要提前提出通常可以协商。作者与 Lovable 的雇佣协议就明确允许她经营 newsletter 并承接顾问业务。即使当下没有副业，也应提前谈妥并写入书面合同；把雇主视为唯一客户，收入集中度风险极高。
+- ⚡ **杠杆来自平时**：议价杠杆是在两次求职之间建立的，而不是求职过程中。作者改变职业经济结构的两个做法是多元化收入，以及把专业声誉变成独立于雇主的资产；每赚到一美元不依赖雇主的收入，都会增加对未来雇主的谈判力，公开分享专业观点也让公司能直接看到她多年的增长方法论。
+- 💡 **最佳时机**：仍满意现有工作时，恰恰最适合投资职业可选性：有财务稳定、有可解决的问题、有可学习的人，也无需急于变现这些积累。若正急需工作，先解决生存问题无可厚非，但不要因此把短期就业问题的解决，误当成长期职业依赖问题的解决。
 
 ### [在 AI 时代保持冷静 - 作者：Yew Jin Lim](https://yewjin.substack.com/p/staying-calm-in-the-age-of-ai)
 
