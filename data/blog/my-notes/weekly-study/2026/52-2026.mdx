@@ -12,9 +12,45 @@ summary: ''
 
 ## 技术
 
+### [我们已经摆脱 Electron 了吗？](https://areweoverelectronyet.com/)
+
+这份 Electron 迁移追踪页覆盖 197 款热门桌面应用，统计显示 29 款已离开 Electron，其中 17 款转向原生、12 款为其他退出；另有 7 款迁移中、161 款仍在使用、4 款有原生计划。按受欢迎度加权后，原生迁移仅占 81.6/525.2 分（7.8%），前 25 名中只有 Xbox 和 Unity Hub 转向原生，说明开源与独立工具中的迁移案例增多，但头部主流应用仍高度依赖 Electron。
+
+- 📊 **总体盘点**：197 款应用中，29 款已离开 Electron（17 款转向原生、12 款其他退出），7 款处于迁移中，161 款仍在使用，4 款有原生计划；未加权看，离开 Electron 的比例为 29/197，约 14.7%。
+- ⚙️ **加权口径**：每款应用先得 1 分，开启加权后榜首额外得 9 分，此后每 25 名加分减半，权重四舍五入到 0.1；用离开 Electron 应用所得分数除以全部应用总分，原生占比使用同一分母，受欢迎度由名称认知度和公开项目统计估算。
+- 🎯 **前 25 名**：前 25 款中仅 Xbox 和 Unity Hub 转向原生：Xbox 于 2020 年从 Electron 迁到 React Native，2026 年 Insiders 测试 Rust+GPUI 预览；Unity Hub 4 改用 Rust+GPUI，启动约快 10 倍，Windows 下载包从 248 MB 降至 58 MB。
+- 🔄 **迁移中案例**：Discord 的 Phoenix（Rust+GPUI）向 Nitro 会员开放 Mac、Windows、Linux 早期访问，默认客户端仍是 Electron 且未定全面推出日期；抖音 Windows 仅在启动阶段改用 Lynxtron，冷启动后首屏等待的 90 分位从 19 秒降到 10.8 秒；Loom 仅为 macOS 15+ 提供原生版，体积约缩小 80%；Screen Studio 的 Swift 公测要求 Apple silicon 和 macOS 27+，体积从 984 MB 降到 274 MB；Wappler 8 的 Rust+GPUI 重写仍在开发。
+- 🧩 **原生重写**：OpenCode Desktop 2.6 用 Rust+Rune 替换 Electron+SolidJS，启动不再加载 Chromium，但保留可选内置浏览器；Longbridge Pro 1.0 以 Rust+GPUI 重写并开源 GPUI Kit；Ray 4 用 Rust+GPUI 后空闲内存约为旧版四分之一、下载体积约为五分之一；CodeNomad 2.0 改用 Rust+Rune，OP Studio 使用 Rust+wgpu。
+- 🌐 **Tauri/WebView**：Plexamp 4.50.3、AMD Lemonade 10.3、CC Switch 3.0.1、Jan、IMGo 1.0、OhMyGame、Fluxzy Desktop 2 等改用 Tauri 或系统 WebView；AMD Lemonade 的 Windows 安装包从 112.6 MB 降至 8.1 MB，但 Linux AppImage 因仍需携带 WebKitGTK 仅从 106.1 MB 降到 77.2 MB。
+- 🛡️ **仍用 Electron**：161 款仍在使用，包括 ChatGPT/Codex、Canva、QQ、VS Code、Slack、Notion、Dropbox、Claude Desktop、Signal、Figma、GitHub Desktop、Docker Desktop、1Password、Trello 和 Obsidian；部分采用混合方案，如 WhatsApp 在 Mac 用 Catalyst、Windows 用 WebView2，Teams 双平台用 WebView2，VS Code 仅在 Electron 内测试 Rust+WebAssembly 与 WebGPU 渲染器而非独立重写。
+- ⚠️ **限定与范围**：部分迁移只覆盖启动阶段、单一平台或小范围测试，例如抖音仅启动画面、Loom 仅公布 Mac、Discord 仍为早期访问、Screen Studio 为公测且系统门槛较高、Desktop Docs 的 2025 年切换虽记录在案但当前构建未核实；另有项目评估后放弃或回退，如 GitHub Desktop 重看 Tauri 后无迁移计划、Rancher Desktop 承诺继续用 Electron、Chatbox 试用 Tauri 后回到 Electron。
+
 ## 工具
 
 ## 更新
+
+### [Bun 1.5 | Bun Blog](https://bun.com/blog/bun-v1.5)
+
+Bun 1.5 是涵盖 Bun 1.4.0 以来大量更新的大型版本，核心是 `bun compile` 将 TypeScript、JavaScript 及 npm 依赖提前编译为原生可执行文件，并把类型检查、lint、格式化、Vitest 兼容测试和 Rust 重写的高性能运行时组件整合进单一工具链；同时改进 HTTP/2、构建、包管理、Node.js 兼容与生产空闲开销，但引入生产模式默认值、异步断言必须 `await` 等破坏性变更。
+
+- 🚀 **正式发布**：Bun 1.5 汇集自 1.4.0 以来的更新并关闭超过 1,300 个 issue；可通过 `bun upgrade` 升级，版本包含破坏性变更。
+- ⚡ **AOT 编译**：`bun compile` 提供面向整个语言的提前编译，npm 包、CommonJS、Proxy 和 `any` 仍可工作；编译后的 Express 启动速度是 Bun JIT 的 3.5 倍、内存少 39%，Claude Code 的生产应用内存和 CPU 各降约 40%。
+- 🧠 **类型驱动**：编译器先做类型检查并利用类型生成代码，例如将同构对象按类似 struct 的内存布局访问；遇到不可信类型时走较慢路径并保持与 `bun run` 相同结果，类型错误会使构建失败。
+- 📦 **裁剪共享**：`--trim` 可移除未使用的 Bun 与 Node.js API，hello world 从 `bun build --compile` 的 160.5 MB 降到 19.4 MB；`--no-compile-runtime` 只写编译代码，hello world 为 0.6 MB，多程序可共享同一 Bun 版本运行时。
+- 🛠️ **内置工具链**：内置 `bun check`、`bun lint` 和 `bun fmt`：类型检查器移植自 typescript-go，支持 TypeScript 7.1，最高比 `tsc` 7.1 快 3.7 倍；linter 提供 1,048 条规则并读取 ESLint/oxlint 配置；格式化器兼容 Prettier 配置。
+- 🧪 **Vitest 兼容**：`bun test` 可直接运行 Vitest 测试文件，内置 `vitest` 模块并把 `vi` 能力扩展到 45 个函数，支持模块 mock 提升、fixtures、jsdom/happy-dom 和快照；暂不支持 `vitest.config.ts`、浏览器模式、bench 和 Chai 链式断言。
+- 🔄 **Rust 重写**：以 Rust 替换 16 个 C/C++ 库，覆盖压缩、图像、归档、DNS、ICU、分配器和 Windows 事件循环；gzip 压缩约 5 倍、Brotli 最高 30 倍、zstd 2.3 倍，部分频繁 flush 或无 AVX2 场景会变慢。
+- 🌐 **HTTP/2 支持**：`Bun.serve()` 支持 HTTP/2，与 HTTP/1.1 共用端口、routes 和 fetch handler；WebSocket、server push 与 response trailers 暂未在 HTTP/2 上支持。
+- 💡 **运行时 API**：新增 `Bun.diff` 文本与数组差异及 unified diff 应用、`Bun.FetchSession` 独立 TLS/代理连接池、`Promise.allKeyed()`、`import.meta.glob`、`Bun.Archive` zip 读写，以及 WebSocket `pause()`/`resume()` 背压。
+- 🎯 **构建增强**：构建器可树摇命名空间和动态导入，使 Effect/Zod 小示例包体最多缩小 79%；新增 `--dts` 生成声明文件、`--library` 生成可发布包、二进制/base64/dataurl 等加载器及 `--css-target`。
+- ⚙️ **数据客户端**：`Bun.SQL`、`bun:sqlite` 与 `node:sqlite` 修复 51 个问题，支持 PostgreSQL 查询取消、COPY 流、JS 数组参数和 better-sqlite3 风格自定义函数；`Bun.redis` 支持 `{ buffer: true }` 读二进制、重连恢复订阅和更明确的错误。
+- 📈 **引擎提速**：JavaScriptCore 优化使 Map 遍历最高 6.9 倍、对象数组 JSON 处理最高 2.3 倍、大 BigInt 最高 15 倍、部分 TypedArray 操作最高 8 倍、数字 `toLocaleString()` 最高 57 倍。
+- 💻 **空闲开销**：生产空闲开销下降：空闲服务器 CPU 降低 71% 至 91%，JIT 生成的机器码可在闲置后删除，Next.js SSR、Express、Fastify、Hono 的闲置内存均下降。
+- 🔗 **Node.js 兼容**：Node.js 兼容继续补齐，版本报告为 26.12.1 且 `NODE_MODULE_VERSION` 保持 147；`node:diagnostics_channel` 通过 71 项测试，内置 `ws` 通过 234/271 项，并补充 crypto、sqlite、dns、tls、http2 等 API。
+- 🔧 **包管理**：`bun install` 修复 133 个问题，热缓存 hoisted 安装在 Linux 最高快 3.8 倍，新增 Yarn Berry lockfile 迁移、`bun pm fetch` 与 `--offline`、指数退避、`bun publish --recursive`、pnpm 风格 peer 解析和 `packageExtensions`。
+- ⚠️ **破坏性变更**：破坏性变更包括 `Bun.serve()` 与 `bun build` 默认生产模式、异步断言必须 `await`、`vi.mock()`/`jest.mock()` 提升、从 `vitest` 导入采用 Vitest 语义、CSS 默认面向较新浏览器、无法完成的顶层 `await` 以代码 13 退出。
+- 🛡️ **安全修复**：版本包含 TLS、HTTP、WebSocket、归档解压、数据库客户端和包管理器等安全修复，文章建议所有用户升级；同时提示部分 Windows 原生插件因移除 libuv 不再工作。
+- 🔍 **编译限制**：`bun compile` 只能为当前平台构建，默认不读取 `.env` 或 `bunfig.toml`，`import()` 仅加载构建内代码，`node:fs`/`Bun.file()` 读取的文件需用 `--asset` 嵌入；依赖替换内置方法或模块加载钩子的部分包不兼容，且未类型化代码上预热后的 JIT 可能更快。
 
 ## 设计
 
