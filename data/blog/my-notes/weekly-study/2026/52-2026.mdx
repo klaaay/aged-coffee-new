@@ -25,8 +25,6 @@ summary: ''
 - 🛡️ **仍用 Electron**：161 款仍在使用，包括 ChatGPT/Codex、Canva、QQ、VS Code、Slack、Notion、Dropbox、Claude Desktop、Signal、Figma、GitHub Desktop、Docker Desktop、1Password、Trello 和 Obsidian；部分采用混合方案，如 WhatsApp 在 Mac 用 Catalyst、Windows 用 WebView2，Teams 双平台用 WebView2，VS Code 仅在 Electron 内测试 Rust+WebAssembly 与 WebGPU 渲染器而非独立重写。
 - ⚠️ **限定与范围**：部分迁移只覆盖启动阶段、单一平台或小范围测试，例如抖音仅启动画面、Loom 仅公布 Mac、Discord 仍为早期访问、Screen Studio 为公测且系统门槛较高、Desktop Docs 的 2025 年切换虽记录在案但当前构建未核实；另有项目评估后放弃或回退，如 GitHub Desktop 重看 Tauri 后无迁移计划、Rancher Desktop 承诺继续用 Electron、Chatbox 试用 Tauri 后回到 Electron。
 
-## 工具
-
 ## 更新
 
 ### [Bun 1.5 | Bun Blog](https://bun.com/blog/bun-v1.5)
@@ -51,8 +49,6 @@ Bun 1.5 是涵盖 Bun 1.4.0 以来大量更新的大型版本，核心是 `bun c
 - ⚠️ **破坏性变更**：破坏性变更包括 `Bun.serve()` 与 `bun build` 默认生产模式、异步断言必须 `await`、`vi.mock()`/`jest.mock()` 提升、从 `vitest` 导入采用 Vitest 语义、CSS 默认面向较新浏览器、无法完成的顶层 `await` 以代码 13 退出。
 - 🛡️ **安全修复**：版本包含 TLS、HTTP、WebSocket、归档解压、数据库客户端和包管理器等安全修复，文章建议所有用户升级；同时提示部分 Windows 原生插件因移除 libuv 不再工作。
 - 🔍 **编译限制**：`bun compile` 只能为当前平台构建，默认不读取 `.env` 或 `bunfig.toml`，`import()` 仅加载构建内代码，`node:fs`/`Bun.file()` 读取的文件需用 `--asset` 嵌入；依赖替换内置方法或模块加载钩子的部分包不兼容，且未类型化代码上预热后的 JIT 可能更快。
-
-## 设计
 
 ## 其他
 
