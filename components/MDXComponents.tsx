@@ -25,6 +25,11 @@ import {
   DietAndExerciseTable2026,
   SleepTableApp2026,
 } from './LifeData/2026'
+import {
+  BooksAndMediaTable2027,
+  DietAndExerciseTable2027,
+  SleepTableApp2027,
+} from './LifeData/2027'
 import { MbtiDataTable, MbtiTrendChart } from './LifeData/mbti'
 
 export const components: MDXComponents = {
@@ -48,6 +53,9 @@ export const components: MDXComponents = {
   SleepTableApp2026,
   DietAndExerciseTable2026,
   BooksAndMediaTable2026,
+  SleepTableApp2027,
+  DietAndExerciseTable2027,
+  BooksAndMediaTable2027,
   MbtiTrendChart,
   MbtiDataTable,
 }
